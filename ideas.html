@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 <div id="menu"><header><h1>Five ways to play the Heron</h1><p>Each is a small sketch, with one thing to do and almost nothing to read.</p><p>Play each for a few minutes, in any order. The question is only which one you want to go back to.</p></header><div id="wall"></div></div>
 <div id="play"><div id="top"><button id="back">All five</button><div id="goal" role="status"></div></div><div id="hold"><svg id="st" viewBox="0 0 1200 800"></svg><div id="end" role="dialog" tabindex="-1"></div></div><div id="low"><div id="voice" aria-live="polite"></div><div id="btn"></div></div></div>
 <script>// Everything is painted the way a Delft tile is: a thin watery wash first, then a dark outline over it.
-const INK='#1b2f78', MID='#3f5fae', WASH='#a9bfe4', PALE='#d3dff2', GLAZE='#f3f7f8', RED='#a8242f';
+const INK='#1b2f78', MID='#3f5fae', WASH='#a9bfe4', PALE='#d3dff2', GLAZE='#f3f7f8', RED='#a8242f', SEA=WASH, CANAL=PALE, FEATHER=WASH, DOWN=PALE, BRINE=MID, SEAM='#c3cfd9', TILES=['#eef3f6','#f5f9f9','#f1f6f5'];
 
 function rng(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280}}
 
@@ -62,7 +62,7 @@ const Art={
   // poses: still, look, stoop, fly
   heron(pose='still'){const neck={still:'M8 -118Q30 -134 12 -160Q-4 -184 14 -200',look:'M8 -118Q36 -140 20 -166Q6 -190 26 -204',stoop:'M10 -116Q44 -128 58 -98Q64 -76 74 -66',tall:'M8 -118Q16 -150 8 -182Q4 -206 12 -224'}[pose]||'';
     const [hx,hy,a]={still:[14,-200,0],look:[26,-204,14],stoop:[74,-66,58],tall:[12,-224,-22]}[pose]||[14,-200,0];
-    return{w:`<path d="M-66 -66Q-50 -128 12 -126Q34 -104 8 -82Q-20 -62 -66 -66Z" fill="${WASH}"/><path d="M-66 -66Q-36 -104 4 -100Q0 -76 -66 -66Z" fill="${MID}" opacity=".85"/><path d="${neck}" fill="none" stroke="${PALE}" stroke-width="13" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="58" ry="7" fill="${WASH}"/>`,
+    return{w:`<path d="M-66 -66Q-50 -128 12 -126Q34 -104 8 -82Q-20 -62 -66 -66Z" fill="${FEATHER}"/><path d="M-66 -66Q-36 -104 4 -100Q0 -76 -66 -66Z" fill="${MID}" opacity=".85"/><path d="${neck}" fill="none" stroke="${DOWN}" stroke-width="13" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="58" ry="7" fill="${SEA}"/>`,
     l:`<path d="M-66 -66Q-50 -128 12 -126Q36 -106 8 -82Q-20 -62 -66 -66ZM-60 -66l-16 8M-54 -65l-14 12M-46 -74Q-24 -94 2 -98M-38 -70Q-18 -84 4 -88M-30 -84Q-14 -100 6 -108" /><path d="${neck}" stroke-width="13"/><path d="${neck}" stroke="${GLAZE}" stroke-width="9"/><path d="${neck}" stroke-width="1.6" stroke-dasharray="2 9" /><path d="M-6 -76L-4 -38L-10 0M-10 0l-10 3M-10 0l9 3"/>${pose==='tall'?'<path d="M4 -78L14 -52L2 -44"/>':'<path d="M4 -80L10 -40L8 0M8 0l-8 3M8 0l11 3"/>'}<g transform="translate(${hx} ${hy}) rotate(${a})"><path d="M-9 3Q-8 -10 5 -9Q12 -7 15 -3L56 5L14 5Q2 11 -9 3Z" fill="${GLAZE}"/><path d="M4 -8Q-12 -12 -34 2M2 -6Q-12 -6 -28 8" stroke-width="3"/><circle cx="6" cy="-2" r="2.2" fill="${INK}"/></g><path d="M-58 0q14 -6 28 0t28 0t28 0t28 0M-40 8q12 -5 24 0t24 0t24 0" stroke-width="1.5"/>`}},
   waves(x,y,w,n=3){let l='';for(let i=0;i<n;i++)l+=`<path d="M${x+(i%2)*14} ${y+i*13}q8 -8 16 0t16 0${'t16 0'.repeat(Math.max(0,Math.floor(w/16)-3))}" stroke-width="1.5" stroke="${MID}"/>`;return{w:'',l}},
   corners(s=200){const c=`<path d="M4 4q20 2 24 24M4 4q2 20 24 24M12 30q-8 -4 -6 -14M30 12q-4 -8 -14 -6M28 28l7 7" stroke-width="2"/><circle cx="30" cy="30" r="3.4" fill="${INK}"/>`;return{w:'',l:[0,90,180,270].map(a=>`<g transform="rotate(${a} ${s/2} ${s/2})">${c}</g>`).join('')}},
@@ -100,14 +100,14 @@ function townArt(o={}){const A=Art,p=[];const put=(x,y,s,k,f)=>p.push(A.at(x,y,s
   p.push(A.waves(1112,320,60,3),A.waves(1118,500,60,4),A.waves(1120,150,50,3),A.waves(1118,700,60,4));
   return A.mix(...p)}
 
-function mapSVG(o={}){const r=rng(5);let tiles='';for(let y=0;y<8;y++)for(let x=0;x<12;x++){const v=r();tiles+=`<rect x="${x*100}" y="${y*100}" width="100" height="100" fill="${v>.66?'#eef3f6':v>.33?'#f5f9f9':'#f1f6f5'}"/>`}
+function mapSVG(o={}){const r=rng(5);let tiles='';for(let y=0;y<8;y++)for(let x=0;x<12;x++){const v=r();tiles+=`<rect x="${x*100}" y="${y*100}" width="100" height="100" fill="${v>.66?TILES[0]:v>.33?TILES[1]:TILES[2]}"/>`}
   let seams='';for(let i=0;i<=12;i++)seams+=`M${i*100} 0V800`;for(let i=0;i<=8;i++)seams+=`M0 ${i*100}H1200`;
   const canals=Object.entries(EDGES);
   return `${Art.defs('m')}<g>${tiles}</g>
-  <g filter="url(#washm)"><path d="M1096 0H1200V800H1096Q1112 600 1096 455Q1086 200 1096 0Z" fill="${WASH}"/><path d="M0 60Q200 90 420 50T860 80T1090 60V0H0Z" fill="${PALE}" opacity=".7"/></g>
-  <g filter="url(#brushm)" fill="none"><path d="M1096 0Q1086 200 1096 380M1096 530Q1112 640 1096 800" stroke="${INK}" stroke-width="5"/>${canals.map(([k,e])=>`<path d="${e.d}" stroke="${INK}" stroke-width="25" stroke-linecap="round"/>`).join('')}${canals.map(([k,e])=>`<path d="${e.d}" stroke="${PALE}" stroke-width="20" stroke-linecap="round"/>`).join('')}${canals.map(([k,e])=>`<path d="${e.d}" stroke="${MID}" stroke-width="1.6" stroke-dasharray="14 11 5 17" transform="translate(0 3)"/>`).join('')}</g>
+  <g filter="url(#washm)"><path d="M1096 0H1200V800H1096Q1112 600 1096 455Q1086 200 1096 0Z" fill="${SEA}"/><path d="M0 60Q200 90 420 50T860 80T1090 60V0H0Z" fill="${PALE}" opacity=".7"/></g>
+  <g filter="url(#brushm)" fill="none"><path d="M1096 0Q1086 200 1096 380M1096 530Q1112 640 1096 800" stroke="${INK}" stroke-width="5"/>${canals.map(([k,e])=>`<path d="${e.d}" stroke="${INK}" stroke-width="25" stroke-linecap="round"/>`).join('')}${canals.map(([k,e])=>`<path d="${e.d}" stroke="${CANAL}" stroke-width="20" stroke-linecap="round"/>`).join('')}${canals.map(([k,e])=>`<path d="${e.d}" stroke="${MID}" stroke-width="1.6" stroke-dasharray="14 11 5 17" transform="translate(0 3)"/>`).join('')}</g>
   ${Art.paint(townArt(o),'m')}
-  <path d="${seams}" stroke="#c3cfd9" stroke-width="1.6"/><path d="${seams}" stroke="#fff" stroke-width="1" transform="translate(1.4 1.4)"/>`}
+  <path d="${seams}" stroke="${SEAM}" stroke-width="1.6"/><path d="${seams}" stroke="#fff" stroke-width="1" transform="translate(1.4 1.4)"/>`}
 
 // Close views of each place. Objects are painted, not outlined or highlighted: looking is the player's job.
 const T=(x,y,s,t,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a}" fill="${INK}" stroke="none">${t}</text>`;
