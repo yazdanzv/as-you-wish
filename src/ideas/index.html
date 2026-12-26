@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ways to play the Heron</title>
+<style>/*FONTS*/
+:root{--ink:#1b2f78;--mid:#3f5fae;--wash:#a9bfe4;--pale:#d3dff2;--glaze:#f3f7f8;--red:#a8242f}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--mid);color:var(--ink);font:20px/1.4 Jacques,Baskerville,serif}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:3px}svg text{font-family:Jacques,Baskerville,serif}
+#menu{min-height:100%;display:grid;grid-template-columns:minmax(260px,1fr) 2.2fr}
+#menu header{background:var(--glaze);padding:7vh 3vw;border-right:5px solid var(--ink)}#menu h1{font-weight:400;font-size:clamp(34px,4vw,58px);line-height:1.05;margin:0 0 20px}#menu p{margin:0 0 14px;max-width:34ch}
+#wall{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--wash)}
+.t:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;padding:0}.t:first-child img{grid-row:1/-1;height:24vh;object-fit:cover}.t:first-child b{grid-row:2}.t:first-child span{grid-row:3}.t{border:0;background:var(--glaze);padding:0 0 14px;text-align:left;display:flex;flex-direction:column}.t img{width:100%;flex:1;min-height:0;height:17vh;object-fit:contain;background:var(--glaze)}.t b{font-weight:400;font-size:28px;padding:0 22px}.t span{padding:0 22px;font-size:18px}.t:hover b{color:var(--red)}
+#play{height:100%;display:none;grid-template-rows:auto minmax(0,1fr) auto}
+#top,#low{background:var(--glaze);padding:10px 18px;display:flex;gap:18px;align-items:center}#top{border-bottom:4px solid var(--ink)}#low{border-top:4px solid var(--ink);min-height:92px;flex-wrap:wrap}
+#goal{flex:1;font-size:22px;line-height:1.25}#back{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:4px;font-size:17px;white-space:nowrap}
+#hold{display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;position:relative}#st{width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#voice{flex:1 1 300px;display:flex;gap:14px;align-items:center;line-height:1.25;font-size:21px}#voice img{width:62px;height:62px;flex:none;object-fit:contain}
+#btn{display:flex;gap:8px;flex-wrap:wrap}.b{border:2px solid var(--ink);background:#fff;padding:12px 18px;line-height:1.15}.b{margin-top:4px}.b:hover{background:var(--pale)}.b.go{background:var(--ink);color:#fff}.b.go:hover{background:var(--red);border-color:var(--red)}.b[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.b:disabled{opacity:.4;cursor:default}
+#end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--glaze);box-shadow:0 0 0 4px var(--ink);padding:22px 28px;width:min(560px,92%);max-height:96%;overflow:auto;display:none}#end h2{font-weight:400;font-size:32px;line-height:1.1;margin:0 0 10px}#end p{margin:0 0 12px}#end ul{list-style:none;margin:0 0 14px;padding:0}#end li{border-top:1px solid var(--wash);padding:7px 0}
+.who{cursor:pointer}.who:focus{outline:none}.who:hover .halo,.who:focus-visible .halo{opacity:.25}
+#low.rows{flex-direction:column;align-items:flex-start;gap:8px}#low.rows #voice{flex:none}#low.rows .b{padding:10px 13px;font-size:18px}
+@media(min-width:821px){#wall{height:100vh;min-height:620px;grid-template-rows:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr)}#wall .t{min-height:0;overflow:hidden}#wall .t img{height:0;flex:1 1 0}#wall .t:first-child img{height:100%}}
+@media(max-width:820px){#menu{grid-template-columns:1fr}#menu header{border-right:0;border-bottom:5px solid var(--ink);padding:28px 20px}.t b,.t span{padding:0 12px}.t b{font-size:22px}.t span{font-size:16px}.t img{height:130px}#goal{font-size:17px}#top{padding:8px 12px;gap:10px;flex-wrap:wrap}#voice{font-size:18px}.b{padding:10px 13px;font-size:18px}#low{padding:10px 12px}}
+</style></head><body>
+<div id="menu"><header><h1>Five ways to play the Heron</h1><p>Each is a small sketch, with one thing to do and almost nothing to read.</p><p>Play each for a few minutes, in any order. The question is only which one you want to go back to.</p></header><div id="wall"></div></div>
+<div id="play"><div id="top"><button id="back">All five</button><div id="goal" role="status"></div></div><div id="hold"><svg id="st" viewBox="0 0 1200 800"></svg><div id="end" role="dialog" tabindex="-1"></div></div><div id="low"><div id="voice" aria-live="polite"></div><div id="btn"></div></div></div>
+<script>/*JS*/</script></body></html>

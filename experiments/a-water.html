@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Experiment A: Water does not lie</title>
+<style>
+body{margin:0;background:#e9eff2;color:#1d3479;font:17px/1.45 Baskerville,Georgia,serif;display:grid;grid-template-columns:1fr 340px;height:100vh}
+svg{width:100%;height:100vh;display:block}aside{padding:24px;border-left:3px double #1d3479;overflow:auto}
+h1{font-size:25px;margin:0 0 8px}button{font:inherit;color:#fff;background:#1d3479;border:0;padding:8px 14px;margin:4px 4px 4px 0;cursor:pointer}
+.n{cursor:pointer}.n:hover circle,.n:focus circle{fill:#cfdcef}.red{color:#ad2831}path{fill:none;stroke-linecap:round}
+</style>
+<svg viewBox="0 0 900 700" id="s"></svg>
+<aside><h1>Water does not lie</h1><p>The machine runs the canals. Its report this morning:</p>
+<p><i>“Every drop I lift goes to the sea. Four pools, one road out.”</i></p>
+<p>You have <b id="d">3</b> flasks of red dye. Click a pool to pour one, and watch where it goes. Gauge boards show the flow leaving each place.</p>
+<p>Then say what is wrong: click <b>Accuse</b>, then the pool whose water is being taken.</p>
+<button id="a">Accuse</button><button id="w">Wash the canals</button><div id="o" aria-live="polite"></div></aside>
+<script>
+// flows: mill 40 -> market; orchard 30 -> market; market 70 -> basin (gauge 58); tannery 20 -> basin; basin -> sea 78
+const N={mill:[150,130,'Mill pool',40],orch:[140,430,'Orchard',30],mark:[400,270,'Market',58],tan:[420,560,'Tannery',20],basin:[640,390,'Basin',78],sea:[830,390,'Sea gate',78],church:[620,110,'Old churchyard',null]};
+const E=[['mill','mark'],['orch','mark'],['mark','basin'],['tan','basin'],['basin','sea']];
+const H=['orch','church'];let left=3,acc=false,t=0,done=false;const s=document.getElementById('s');const o=document.getElementById('o');
+const P=(a,b)=>{const[x,y]=N[a],[u,v]=N[b];return`M${x} ${y} Q${(x+u)/2} ${y} ${u} ${v}`};
+s.innerHTML=E.map(e=>`<path d="${P(...e)}" stroke="#1d3479" stroke-width="22"/><path d="${P(...e)}" stroke="#c4d4ea" stroke-width="15"/><path id="${e.join('-')}" d="${P(...e)}" stroke="#ad2831" stroke-width="11" pathLength="1" stroke-dasharray="0 2"/>`).join('')+
+Object.entries(N).map(([k,[x,y,n,g]])=>`<g class="n" id="n-${k}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="42" fill="#f8fbfb" stroke="#1d3479" stroke-width="3"/><circle id="f-${k}" cx="${x}" cy="${y}" r="0" fill="#ad2831" opacity=".75" style="pointer-events:none"/><text x="${x}" y="${y+66}" text-anchor="middle" fill="#1d3479" font-size="20">${n}</text><text x="${x}" y="${y+7}" text-anchor="middle" fill="#1d3479" font-size="22">${g??'dry'}</text></g>`).join('');
+const next=k=>[...E.filter(e=>e[0]==k).map(e=>e[1])];
+function flow(k,amt){const c=document.getElementById('f-'+k);c.style.transition='r 1s';c.setAttribute('r',34*amt);c.style.r=34*amt+'px';
+ if(k==='orch')setTimeout(()=>flow('church',.35),2600);
+ next(k).forEach(n=>{const p=document.getElementById(k+'-'+n);p.style.transition='stroke-dasharray 1.6s linear';p.style.strokeDasharray='1 2';setTimeout(()=>flow(n,amt*.9),1500)})}
+function wash(){E.forEach(e=>{const p=document.getElementById(e.join('-'));p.style.strokeDasharray='0 2'});Object.keys(N).forEach(k=>document.getElementById('f-'+k).style.r='0px')}
+document.getElementById('w').onclick=wash;document.getElementById('a').onclick=()=>{acc=true;o.innerHTML='<p>Which pool is being robbed? Click it.</p>'};
+Object.keys(N).forEach(k=>{const g=document.getElementById('n-'+k);g.onclick=()=>{if(acc){acc=false;o.innerHTML=k==='orch'?'<p class="red"><b>Yes.</b> Twelve parts in thirty leave the orchard underground and come up in a churchyard that has been dry for a century. Something there is thirsty.</p>':'<p>The machine is polite about it. That pool accounts for every drop. Look again.</p>';return}
+ if(!left)return o.innerHTML='<p>No dye left. You will have to reason with what you saw.</p>';left--;document.getElementById('d').textContent=left;flow(k,1)};g.onkeydown=e=>{if(e.key==='Enter')g.onclick()}});
+</script></html>

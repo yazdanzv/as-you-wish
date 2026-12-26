@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Experiment C: It behaves when watched</title>
+<style>
+body{margin:0;background:#2f4a3c;color:#f3e9da;font:17px/1.45 "Gill Sans",Optima,sans-serif}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;max-width:1160px;margin:auto;padding:26px}
+.h{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#7a3f35;padding:14px;border-top:46px solid #54291f}
+.r{height:190px;border:0;font:inherit;text-align:left;padding:12px;color:#33261c;cursor:pointer;position:relative;background:#e2b8a0}.r:nth-child(2n){background:#d5c27f}.r:nth-child(3n){background:#9fbfb0}
+.r.w{outline:6px solid #fff}.r.f::after{content:"flour on the floor";position:absolute;left:0;right:0;bottom:0;background:#fffbe9;padding:4px 10px;font-size:15px}.r.p::after{content:"flour, with wheel tracks";background:#fff;color:#8a2316;font-weight:700}
+.dark{filter:brightness(.45)}button.g{font:inherit;padding:9px 14px;border:0;background:#f3e9da;margin:4px 4px 4px 0;cursor:pointer}h1{margin:0;font-size:32px}#log div{border-top:1px solid #f3e9da55;padding:6px 0}
+</style><main><div class="h" id="h"></div><aside><h1>It behaves when watched</h1><p>The caretaker machine cleans this house at night. Each night something is moved. It sees your lamp, so it never misbehaves in a room you are watching. It also reads the diary, if you write your plan there.</p>
+<p>Each night: click one room to watch, and shift-click (or press F on) up to two rooms to flour the floor.</p><label><input type="checkbox" id="di"> Write tonight’s watch in the diary</label><br><button class="g" id="go">Let night pass</button><button class="g" id="ac">Accuse a room</button><div id="log" aria-live="polite"></div></aside></main>
+<script>
+const R=['Attic','Study','Nursery','Pantry','Hall','Cellar door'];let watch=null,fl=new Set,night=1,acc=0;const h=document.getElementById('h'),log=t=>document.getElementById('log').insertAdjacentHTML('afterbegin','<div>'+t+'</div>');
+R.forEach((n,i)=>{const b=document.createElement('button');b.className='r';b.textContent=n;const f=()=>{if(b.classList.contains('p'))b.classList.remove('p');fl.has(i)?fl.delete(i):fl.size<2&&fl.add(i);draw()};b.onclick=e=>{if(acc){acc=0;log(i===1?'Yes: the study. It goes there on every night you are not looking, and it plans its route by your diary.':n+'? The machine offers to make you a cup of tea.');return}if(e.shiftKey)f();else{watch=i;draw()}};b.onkeydown=e=>{if(e.key==='f')f()};h.append(b)});
+function draw(){[...h.children].forEach((b,i)=>{b.classList.toggle('w',i===watch);b.classList.toggle('f',fl.has(i));b.setAttribute('aria-label',R[i]+(i===watch?', watched':'')+(fl.has(i)?', floured':''))})}
+document.getElementById('ac').onclick=()=>{acc=1;log('Which room does it visit?')};
+document.getElementById('go').onclick=()=>{if(watch===null)return log('Choose a room to watch.');const d=document.getElementById('di').checked;
+// real route: hall -> study, by way of pantry; if the study is watched without a diary entry it is caught turning back in the hall; if announced it stays away
+let path=watch===1?(d?[]:[4]):watch===4?(d?[3,1]:[]):[4,1];[...h.children].forEach(b=>b.classList.remove('p'));const hit=[...fl].filter(i=>path.includes(i)&&i!==watch);
+log(`<b>Night ${night++}.</b> You watched the ${R[watch].toLowerCase()}. ${watch===4&&!d?'It stood there until dawn, polishing one tile.':watch===1&&!d?'Wheels came up the hall, stopped, and went away.':'It dusted, beautifully.'} ${hit.length?'Tracks in the '+hit.map(i=>R[i].toLowerCase()).join(' and ')+'.':'The flour is untouched.'}`);hit.forEach(i=>h.children[i].classList.add('p'))};draw();
+</script></html>
