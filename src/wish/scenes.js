@@ -12,9 +12,9 @@ puddle:{
  back:()=>mx(far_(row(SKYLINE,G,2)),put(X1.hosp,G,2,Art.house(82,46,0,31)),put(X1.market-42,G,2,Art.house(40,46,1,21)),put(X1.market+42,G,2,Art.house(40,56,0,22)),put(X1.church+8,G,1.350,Art.church()),put(X1.orch-40,G,2,Art.pear()),put(X1.orch+44,G,2.300,Art.pear())),
  sea:[850,1],labels:[['hospital',X1.hosp],['market',X1.market],['church',X1.church],['pear trees',X1.orch]],
  cast:['agnes','kaat','wick','griet','pool','hn'],talk:['kaat',368,330],
- pose:s=>{const up=p=>s.up.includes(p),P=(p,x,top,ux)=>({a:p+'_'+(s.w===Object.keys(LIVES).find(k=>LIVES[k]===p)&&!up(p)?'sad':up(p)?'shout':'ok'),x:up(p)?ux:x,y:up(p)?top:G+46,k:.82});
+ pose:s=>{const up=p=>s.up.includes(p),P=(p,x,top,ux)=>({a:p+'_'+(s.w===Object.keys(LIVES).find(k=>LIVES[k]===p)&&!up(p)?'sad':up(p)?'shout':s.w==='sea'&&!s.up.length?'smile':'ok'),x:up(p)?ux:x,y:up(p)?top:G+46,k:.82});
   return{agnes:P('agnes',178,G-122,120),kaat:P('kaat',372,G-139,364),wick:P('wick',590,G-98,498),griet:P('griet',800,G-84,700),pool:{a:'pool',x:s.w==='sea'?940:X1[s.w],y:s.w==='sea'?G+60:G+14,k:s.w==='sea'?.1:1,hide:s.w==='sea',slide:1},hn:{x:s.w==='market'?232:232}}},
- at:id=>{const[a,b]=id.split(':');return a==='push'?[null,X1[b]-(b==='sea'?100:70)]:[({kaat:330,agnes:90,wick:470,griet:680})[b]]},from:(id,s)=>id.startsWith('push')?X1[s.w]-60:null},
+ at:(id,s)=>{const[a,b]=id.split(':');return a==='push'?[null,X1[b]-(b==='sea'?100:70)]:[({kaat:330,agnes:90,wick:470,griet:680})[b||s.up[0]]]},from:(id,s)=>id.startsWith('push')?X1[s.w]-60:null},
 queue:{wet:22,
  back:()=>mx(arcade(),put(130,G,3.200,Art.house(72,64,1,21))),
  cast:['kaat','q0','q1','q2','q3','q4','l0','l1','l2','l3','l4','hn'],talk:['kaat',178,300],

@@ -19,6 +19,8 @@ Added while building: **every order you have given still counts for the rest of 
 
 Added after the first testers played: **new sentences occur to you part way.** At first every sentence was on the table from the start, and ones like "No buckets on heads" gave the joke away. A careful tester won 11 of 12 levels first time and saw almost none of the disasters. Now you begin with two or three obvious sentences, and the rest appear once you have seen the trouble they prevent. They stay when you start again. An order the Heron cannot carry out is explained, and costs nothing.
 
+Added after the owner played: **the first level is a lesson.** The puddle shows all its sentences from the start, each with a line on what it leaves out, and marks the next one to try. It is only won when the water is in the sea and everybody is dry and on the ground, and it cannot be lost. Every level now says “Solved!” when it is won.
+
 ## How the Heron thinks
 Each level lists what the Heron can do and how much effort each thing is. When you give an order, it searches for the least effort that makes that order and all the earlier ones true. Its wrong answers are therefore worked out and not written in advance. `tools/levels-check.js` tries every possible sequence in every level.
 

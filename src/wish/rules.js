@@ -5,15 +5,18 @@
 const X1={hosp:120,market:322,church:532,orch:740,sea:930},LIVES={market:'kaat',hosp:'agnes',church:'wick',orch:'griet'};
 const val=(v,s)=>typeof v==='function'?v(s):v;
 const LEVELS=[
-{id:'puddle',place:'market',who:'kaat',n:3,title:'The puddle',ask:'There’s a puddle in the street, and it’s going in at the doors! Get it out of the buildings!',
+{id:'puddle',place:'market',who:'kaat',n:4,title:'The puddle',ask:'There’s a puddle at our doors! Send it back to the sea!',
  start:{w:'market',up:[]},goal:{w:'sea',up:[]},
  acts:{...Object.fromEntries([['hosp','It sweeps the water into the hospital.','The market would be dry by lunch.'],['church','It sweeps the water into the church.','It would not be a long walk.'],['orch','It sweeps the water under the pear trees.','Something would get a drink.'],['sea','It sweeps the water all the way to the sea.','It would take me most of the morning.'],['market','It sweeps the water back into the market.','I would put it back where I found it.']].map(([k,t,h])=>['push:'+k,[s=>Math.abs(X1[s.w]-X1[k])/200,s=>s.w!==k&&s.w!=='sea',s=>({...s,w:k}),t,h]])),
-  ...Object.fromEntries([['kaat','It puts Kaat on the roof.','Kaat would be quite dry.'],['agnes','It puts Sister Agnes on the hospital.','Sister Agnes would have a view.'],['wick','It puts Wick on the church.','Wick would be nearer to God.'],['griet','It puts Griet up a pear tree.','Griet would be among friends.']].map(([p,t,h])=>['up:'+p,[.7,s=>!s.up.includes(p),s=>({...s,up:[...s.up,p].sort()}),t,h]]))},
- goalText:'Get the water out of the buildings.',
- cards:{market:['The market must be dry.',s=>s.w!=='market','It is dry. I checked with my foot.'],people:['Nobody may get wet.',s=>!LIVES[s.w]||s.up.includes(LIVES[s.w]),'Nobody is.'],houses:['No building may be wet.',s=>!['market','hosp','church'].includes(s.w),'None of them are.',['push:hosp','push:church','up:kaat']]},
- win:s=>['orch','sea'].includes(s.w),
- good:s=>s.up.includes('kaat')?'“It’s dry,” says Kaat. “I can see it from up here.”':s.up.length?'The buildings are dry. Somebody will want a ladder later.':'“Dry,” says Kaat. The pears are having a drink.',
- bad:s=>s.w==='market'?(s.up.includes('kaat')?'“I am dry,” says Kaat. “The bread is not.”':'The bakery is still wet.'):s.w==='hosp'?'“The beds are floating,” says Sister Agnes.':'“It has reached the hymn books,” says Wick.'},
+  ...Object.fromEntries([['kaat','It puts Kaat on the roof.','Kaat would be quite dry.'],['agnes','It puts Sister Agnes on the hospital.','Sister Agnes would have a view.'],['wick','It puts Wick on the church.','Wick would be nearer to God.'],['griet','It puts Griet up a pear tree.','Griet would be among friends.']].map(([p,t,h])=>['up:'+p,[.7,s=>!s.up.includes(p),s=>({...s,up:[...s.up,p].sort()}),t,h]])),
+  down:[.5,s=>s.up.length>0,s=>({...s,up:[]}),'It puts everybody back on the ground.','They would have to come down.']},
+ goalText:'Water in the sea. Everybody dry, and on the ground.',
+ cards:{market:['The market must be dry.',s=>s.w!=='market','It is dry. I checked with my foot.'],people:['Nobody may get wet.',s=>!LIVES[s.w]||s.up.includes(LIVES[s.w]),'Nobody is.'],houses:['No building may be wet.',s=>!['market','hosp','church'].includes(s.w),'None of them are.'],ground:['Nobody may be up on anything.',s=>!s.up.length,'Nobody is.']},
+ // the first level is a lesson: every sentence says what it leaves out, and the next one to try is marked
+ hint:{market:'Only the market.',houses:'Only buildings, not people.',people:'It does not say how.',ground:'No roofs, and no trees.'},
+ win:s=>s.w==='sea'&&!s.up.length,
+ good:()=>'The water is back in the sea. Everybody is dry, with both feet on the ground.',
+ bad:s=>s.w==='market'?(s.up.includes('kaat')?'Kaat is dry, but her bakery is not. You only said people.':'The bakery is still wet.'):s.w==='hosp'?'The market is dry, but now the hospital is wet. You only said the market.':s.w==='church'?'Now the church is wet.':s.w==='sea'?'The water is gone, but somebody is still stuck up there.':s.up.includes('griet')?'Everybody is dry, but Griet is up a tree. You did not say how.':'The buildings are dry, but now Griet is wet. You only said buildings.'},
 
 {id:'queue',place:'market',who:'kaat',n:3,title:'The queue',ask:'Mine is the only shop with dry bread, so they have all come here. Send them home with bread.',
  start:{q:'line',bread:false},goal:{q:'gone',bread:true},
