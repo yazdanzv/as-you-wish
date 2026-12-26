@@ -14,6 +14,6 @@ o=(r/'src/ideas/index.html').read_text().replace('/*FONTS*/',ff.split('}')[0]+'}
 
 art=(r/'src/art.js').read_text().split('\n')
 i=next(i for i,l in enumerate(art) if l.startswith('const INK='));art[i]=(r/'src/wish/palette.js').read_text().strip()
-w='\n'.join(['\n'.join(art)]+[(r/'src'/f).read_text() for f in ['wish/rules.js','wish/cast.js','wish/scenes.js','wish/main.js','wish/intro.js']])
+w='\n'.join(['\n'.join(art)]+[(r/'src'/f).read_text() for f in ['wish/state.js','wish/rules.js','wish/cast.js','wish/scenes.js','wish/main.js','wish/intro.js']])
 o=(r/'src/wish/index.html').read_text().replace('/*FONTS*/',ff.split('}')[0]+'}').replace('/*JS*/',w)
 (r/'as-you-wish.html').write_text(o);print('as-you-wish.html',len(o)//1024,'KB')

@@ -45,6 +45,13 @@ Both, always. Every change is made and tested on both.
 ## What is in it
 Twenty-nine levels: five each at the market, the church, the hospital and the harbour, four at the sea wall, and one at each of the five stops. At the sea wall, The bailers and The door each include an order given by an earlier warden. Those cannot be taken back.
 
+## Which state the game is in
+`src/wish/state.js` lists the views (title, opening, town, place, level, ending) and what a level can be doing (loading, idle, asking, acting, won, lost), and where each may go next. Anything else is refused. Every change of view goes through `change()` in `main.js`, which also animates it.
+
+The lower part of a level never changes size. Every sentence has its own place from the start, shown as a dashed outline until it occurs to you. Text that does not fit is made smaller.
+
+Colours are in `src/wish/palette.js`: warm paper, ground and walls, with blue kept for ink, water and the Heron.
+
 ## To make a new level
 Add one entry to `src/wish/rules.js` (what can change, the sentences, what counts as solved) one to `src/wish/scenes.js` (where things stand, and what it leaves behind in `KEEP`), and its name to a place in `PLACES`. Then run the two checks below.
 
