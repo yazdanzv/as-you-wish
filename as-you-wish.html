@@ -937,7 +937,7 @@ const cap=(t,btn,act)=>{$('#cap').innerHTML=`<span>${t}</span>`;if(btn){const b=
 
 /* a level */
 function reach(lv){const seen=new Map,q=[lv.start];while(q.length){const s=q.pop(),k=JSON.stringify(s,Object.keys(s).sort());if(seen.has(k))continue;seen.set(k,s);for(const id in lv.acts)if(lv.acts[id][1](s))q.push(lv.acts[id][2](s))}return[...seen.values()]}
-async function enter(id,again){const me=++runId;sleeps=[];rate=1;quietNow();const lv=byId[id],sc=SCENE[id];$('#map').style.display='none';$('#level').style.display='grid';$('#name').innerHTML=lv.title+`<small>${lv.goalText}</small>`;
+async function enter(id,again){const me=++runId;sleeps=[];rate=1;quietNow();const lv=byId[id],sc=SCENE[id];$('#map').style.display='none';$('#map').innerHTML='';$('#level').style.display='grid';$('#name').innerHTML=lv.title+`<small>${lv.goalText}</small>`;
   if(!again||!L||L.id!==id){L=null;$('#st').innerHTML='';$('#tray').innerHTML='';cap('One moment.');const need=new Set(['hn_still','hn_look','hn_stoop','hn_tall']);for(const s of reach(lv)){const P=sc.pose(s);for(const n of sc.cast)if(P[n].a)need.add(P[n].a)}await Promise.all([scenery(id),...[...need].map(bake)]);if(me!==runId)return;again=false}
   const seenActs=again&&S?S.seen:new Set;D.met=D.met||{};EASE={};S={fresh:null,s:lv.start,given:[],sealed:[...(lv.old||[])],no:[],did:[],busy:true,asking:false,asked:false,seen:seenActs,over:false};A={};
   const TOP=['hat','keys','copy'],names=[...sc.cast.filter(n=>!TOP.includes(n)),...sc.cast.filter(n=>TOP.includes(n))];
@@ -975,9 +975,9 @@ const ROOM={
 const TOWNSAY=['There is a puddle, Warden. It is quite a young one.','It is at the market now. It will keep moving until we find where it gets in.','It set off for the church. It has got as far as the bridge.','It has gone on to church. I thought that was nice of it.','It is on its way to the hospital. It has stopped to go through the post.','It must be feeling unwell. It has gone to the hospital.','It has been discharged. It is going down to the harbour, by way of the King.','It has gone down to the harbour, to be with its own kind.','It went over the wall, and it came back in. I could show you how. I have the keys.','It goes out, and it comes in again. There is a door, you see.','Nobody has knocked since. I still listen.'];
 const placeOf=id=>PLACES.find(p=>p.ids.includes(id)),doneIn=p=>p.ids.filter(i=>D.done[i]).length,full=p=>doneIn(p)===p.ids.length;
 const placeOpen=p=>{const i=PLACES.indexOf(p);return i===0||full(PLACES[i-1])||PLACES.slice(i).some(doneIn)};
-// two doors stand clear of the water at a time. The way the water gets out is always last.
-const levelOpen=(p,id)=>{const j=p.ids.indexOf(id),n=doneIn(p);return!!D.done[id]||placeOpen(p)&&(j<p.ids.length-1?j<=n+1:n>=p.ids.length-1)};
-const waterAt=(p,n=null)=>{const Y=ROOM[p.id].at.map(a=>a[1]),last=Y.length-1;if(n==null)n=doneIn(p);if(n>last)return 860;const k=p.ids.findIndex((id,j)=>!(D.done[id]&&n===doneIn(p))&&!(j<last?j<=n+1:n>=last));if(k===last&&n===last-1&&n>1)return Y[last]-24;return k<0?Y[last]+62:Math.max(Y[k]-78,Y[k-1]+58)};
+// one new door stands clear of the water at a time, in order. The way the water gets out is always last.
+const levelOpen=(p,id)=>!!D.done[id]||placeOpen(p)&&p.ids.slice(0,p.ids.indexOf(id)).every(i=>D.done[i]);
+const waterAt=(p,n=null)=>{const Y=ROOM[p.id].at.map(a=>a[1]),last=Y.length-1;if(n==null)n=doneIn(p);if(n>last)return 860;const k=n===doneIn(p)?p.ids.findIndex(id=>!levelOpen(p,id)):n+1;return k<0||k>last?Y[last]+62:Math.max(Y[k]-78,Y[k-1]+58)};
 const here=()=>PLACES.find(p=>!full(p));
 const total=()=>LEVELS.filter(l=>D.done[l.id]).length;
 const heldKeys=(x,y,k)=>{const n=D.done.keys?1:Math.min(6,Math.ceil(total()/4));return Array.from({length:n},(_,i)=>`<g transform="translate(${x} ${y}) scale(${k}) rotate(${(i-(n-1)/2)*24}) translate(0 12)" fill="none" stroke="${RED}" stroke-width="4.500" stroke-linecap="round"><circle cy="7" r="7"/><path d="M0 14V42M0 41h8M0 33h7"/></g>`).join('')};

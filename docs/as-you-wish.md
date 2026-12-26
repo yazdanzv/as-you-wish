@@ -32,7 +32,7 @@ One flood goes through the whole game.
 
 - **The town.** The water stands in one place at a time, and runs along the canals to the next. Between the five places are five small stops on the road: the street, the bridge, the lane, the parade, the gate.
 - **What goes where.** Inside a place, every level is about that place or a room in it. Anything about the town as a whole happens at a stop on the road.
-- **A place.** Each has its own map: a slice through the building, with the water standing in it. Two levels are open at a time. Solving them lowers the water onto the next ones. The way the water gets out is always the last level.
+- **A place.** Each has its own map: a slice through the building, with the water standing in it. One new level is open at a time, in order. Solving it lowers the water onto the next one. The way the water gets out is always the last level.
 - **A level.** Most levels start with some water on the floor. Every order takes time, so the water comes up a step with each one. Solving the level drains it.
 
 ## Phone and desktop
