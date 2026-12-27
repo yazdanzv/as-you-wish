@@ -17,7 +17,9 @@ The tenth question, what to build first, was answered with "build it".
 
 Added while building: **every order you have given still counts for the rest of the level.** This makes the order you say things in matter, and lets an early joke become the way to the answer.
 
-Changed after the owner played: **every sentence is there from the start.** For a while, new ones appeared only after you had seen the trouble they prevent, which made the disasters easier to see but forced the player to lose first. Now a level can always be won first time, by thinking. Three rules keep it fair, and `tools/levels-check.js` checks them: any first sentence can still lead to a win, no sentence rules the goal out for good, and nothing the Heron does is past mending. Most levels have one more order than they need. An order the Heron cannot carry out is explained, and costs nothing.
+Changed after the owner played: **every sentence is there from the start.** For a while, new ones appeared only after you had seen the trouble they prevent, which made the disasters easier to see but forced the player to lose first. Now a level can always be won first time, by thinking. Three rules keep it fair, and `tools/levels-check.js` checks them: any first sentence can still lead to a win, no sentence rules the goal out for good, and nothing the Heron does is past mending. Most levels have one more order than they need. An order the Heron cannot carry out is explained, and costs nothing. Any order can be taken back, even after losing.
+
+**What is written is what is checked.** The goals at the top of a level are a checklist, ticked as things change. The level is won when all of them are ticked, and for no other reason, so there are no hidden conditions.
 
 Added after the owner played: **the first level is a lesson.** The puddle shows all its sentences from the start, each with a line on what it leaves out, and marks the next one to try. It is only won when the water is in the sea and everybody is dry and on the ground, and it cannot be lost. Every level now says “Solved!” when it is won.
 
@@ -53,7 +55,7 @@ The lower part of a level never changes size. Every sentence has its own place. 
 Colours are in `src/wish/palette.js`: warm paper, ground and walls, with blue kept for ink, water and the Heron.
 
 ## To make a new level
-Add one entry to `src/wish/rules.js` (what can change, the sentences, what counts as solved) one to `src/wish/scenes.js` (where things stand, and what it leaves behind in `KEEP`), and its name to a place in `PLACES`. Then run the two checks below.
+Add one entry to `src/wish/rules.js` (what can change, the sentences, and the goals) one to `src/wish/scenes.js` (where things stand, and what it leaves behind in `KEEP`), and its name to a place in `PLACES`. Then run the two checks below.
 
 - `node tools/levels-check.js full`: is it fair, and how easily is it won by clicking blindly
 - `node tools/wish-play.js`: plays the whole game in order through the real page, with several winning and losing tries at each level. `PHONE=1` plays it by touch on a phone-sized screen, and checks that everything fits
