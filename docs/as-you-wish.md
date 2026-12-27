@@ -19,7 +19,7 @@ Added while building: **every order you have given still counts for the rest of 
 
 Changed after the owner played: **every sentence is there from the start.** For a while, new ones appeared only after you had seen the trouble they prevent, which made the disasters easier to see but forced the player to lose first. Now a level can always be won first time, by thinking. Three rules keep it fair, and `tools/levels-check.js` checks them: any first sentence can still lead to a win, no sentence rules the goal out for good, and nothing the Heron does is past mending. Most levels have one more order than they need. An order the Heron cannot carry out is explained, and costs nothing. Any order can be taken back, even after losing.
 
-**What is written is what is checked.** The goals at the top of a level are a checklist, ticked as things change. The level is won when all of them are ticked, and for no other reason, so there are no hidden conditions.
+**What is written is what is checked.** The goals at the top of a level are a checklist, ticked as things change. The level is won when all of them are ticked, and for no other reason, so there are no hidden conditions. How a level ends up depends on which orders have been given, and never on their sequence. On the way there, the Heron undoes an earlier order only if there is no other way.
 
 Added after the owner played: **the first level is a lesson.** The puddle shows all its sentences from the start, each with a line on what it leaves out, and marks the next one to try. It is only won when the water is in the sea and everybody is dry and on the ground, and it cannot be lost. Every level now says “Solved!” when it is won.
 
