@@ -113,7 +113,7 @@ Object.assign(THINGS,{
  oven:()=>mk(pa('M-120 0V-190Q0 -270 120 -190V0Z',WASH)+pa('M-66 -44V-106Q0 -160 66 -106V-44Z',INK),pa('M-120 0V-190Q0 -270 120 -190V0ZM-66 -44V-106Q0 -160 66 -106V-44ZM-78 -44H78M-40 -10h80v-22h-80zM-22 -228V-300H22V-228')+bricks(-120,-40,240,40),pa('M-40 -46q-6 -20 6 -30q2 14 12 14q0 -22 14 -32q2 22 14 26q4 -10 2 -16q18 16 6 38Z',RED)),
  brg:()=>mk(pa('M-170 0Q0 -70 170 0V22H130Q0 -44 -130 22H-170Z',WASH),pa('M-170 0Q0 -70 170 0V22H130Q0 -44 -130 22H-170ZM-150 -7V-42M-80 -26V-62M0 -35V-72M80 -26V-62M150 -7V-42M-160 -40Q0 -106 160 -40')),
  stones:()=>mk(pa('M-160 70V22H-118V70ZM118 70V22H160V70Z',MID),pa('M-160 70V22H-118V70ZM118 70V22H160V70ZM-160 46h42M118 46h42M-140 22v24M138 22v24M-150 46v24M128 46v24')),
- post_here:()=>signpost('this side','the other side'),post_there:()=>signpost('the other side','this side'),
+ post_here:()=>signpost('here','there'),post_there:()=>signpost('there','here'),
  pears:()=>mk(pa('M-34 0L-28 -30H28L34 0Z',WASH)+[[-16,-34],[2,-38],[18,-33],[-6,-48],[11,-48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${INK}"/>`).join(''),pa('M-34 0L-28 -30H28L34 0ZM-31 -14H31M-16 -43v-6M2 -47v-6M18 -42v-6M-6 -57v-6M11 -57v-6')),
  sat:()=>mk(pa('M-26 0Q-30 -52 0 -56T26 0Z',WASH),pa('M-26 0Q-30 -52 0 -56T26 0ZM-22 -34Q0 -20 22 -34M-14 -54Q-30 -92 6 -104')),
  let1:()=>letter(1),let2:()=>letter(2),let3:()=>letter(3),num1:()=>plate(1),num2:()=>plate(2),num3:()=>plate(3),
@@ -136,7 +136,7 @@ Object.assign(THINGS,{
  bag:()=>mk(pa('M-24 0Q-32 -34 0 -34T24 0Z',WHITE),pa('M-24 0Q-32 -34 0 -34T24 0ZM-22 -14Q0 0 22 -14M-12 -34Q0 -66 14 -34')),
  bigloaf:()=>mk(pa('M-108 0Q-128 -70 -70 -88Q0 -118 70 -88Q128 -70 108 0Z',WASH)+pa('M20 0Q50 -40 30 -100Q60 -96 70 -88Q128 -70 108 0Z',MID,'opacity=".3"'),pa('M-108 0Q-128 -70 -70 -88Q0 -118 70 -88Q128 -70 108 0ZM-60 -66l24 24M-14 -76l24 24M34 -72l24 24'))
 });
-function signpost(a,b){const w=(t,y,d)=>[pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`,WHITE),pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`),`<text x="${d*50}" y="${y+5}" text-anchor="middle" font-size="16" fill="${INK}" font-family="Jacques,Baskerville,serif">${t}</text>`],p=w(a,-150,-1),q=w(b,-112,1);return mk(p[0]+q[0],pa('M0 0V-172','none','stroke-width="5"')+p[1]+q[1],p[2]+q[2])}
+function signpost(a,b){const w=(t,y,d)=>[pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`,WHITE),pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`),`<text x="${d*50}" y="${y+9}" text-anchor="middle" font-size="29" fill="${INK}" font-family="Jacques,Baskerville,serif">${t}</text>`],p=w(a,-150,-1),q=w(b,-112,1);return mk(p[0]+q[0],pa('M0 0V-172','none','stroke-width="5"')+p[1]+q[1],p[2]+q[2])}
 function letter(n){return mk(pa('M-25 0V-33H25V0Z',WHITE),pa('M-25 0V-33H25V0ZM-25 -33L0 -16L25 -33','none','stroke-width="1.700"'),`<circle cx="0" cy="-9" r="8" fill="#fff"/>`+num(n,-3,19))}
 function plate(n){return mk(pa('M-19 -19H19V19H-19Z',WHITE),pa('M-19 -19H19V19H-19Z'),num(n,10,30))}
 const roofhole=k=>mk({drip:'<ellipse rx="13" ry="7" fill="'+INK+'"/>',pour:pa('M-46 -8l18 -6l22 6l20 -8l26 10l-10 14l-30 -4l-24 6z',INK),pillow:'',mend:pa('M-36 -10H36V8H-36Z',WHITE)}[k],{drip:'<ellipse rx="13" ry="7"/>',pour:pa('M-46 -8l18 -6l22 6l20 -8l26 10l-10 14l-30 -4l-24 6z'),pillow:'',mend:pa('M-36 -10H36V8H-36ZM-28 -5v.5M28 -5v.5M-28 3v.5M28 3v.5')}[k]);

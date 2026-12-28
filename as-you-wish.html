@@ -159,14 +159,15 @@ const LEVELS=[
  start:{w:'market',up:[]},goal:{w:'sea',up:[]},
  acts:{...Object.fromEntries([['hosp','It sweeps the water into the hospital.','The market would be dry by lunch.'],['church','It sweeps the water into the church.','It would not be a long walk.'],['orch','It sweeps the water under the pear trees.','Something would get a drink.'],['sea',s=>s.w==='orch'?'The pear tree will not hold Griet, so it sweeps the water all the way to the sea.':'It sweeps the water all the way to the sea.','It would take me most of the morning.'],['market','It sweeps the water back into the market.','I would put it back where I found it.']].map(([k,t,h])=>['push:'+k,[s=>Math.abs(X1[s.w]-X1[k])/200,s=>s.w!==k&&s.w!=='sea',s=>({...s,w:k}),t,h]])),
   ...Object.fromEntries([['kaat','It puts Kaat on the roof.','Kaat would be quite dry.'],['agnes','It puts Sister Agnes on the hospital.','Sister Agnes would have a view.'],['wick','It puts Wick on the church.','Wick would be nearer to God.']].map(([p,t,h])=>['up:'+p,[1,s=>!s.up.includes(p),s=>({...s,up:[...s.up,p].sort()}),t,h]])),
-  down:[.5,s=>s.up.length>0,s=>({...s,up:[]}),'It puts everybody back on the ground.','They would have to come down.']},
+  'down:kaat':[.3,s=>s.up.includes('kaat')&&s.w!=='market',s=>({...s,up:s.up.filter(p=>p!=='kaat')}),'It puts Kaat back on the ground.','Kaat would come down.'],
+   down:[.5,s=>s.up.length>0,s=>({...s,up:[]}),'It puts everybody back on the ground.','They would have to come down.']},
  goals:[['The water is in the sea',s=>s.w==='sea'],['Everybody is on the ground',s=>!s.up.length]],
  cards:{market:['The market must be dry.',s=>s.w!=='market','It is dry. I checked with my foot.'],people:['Nobody may get wet.',s=>!LIVES[s.w]||s.up.includes(LIVES[s.w]),'Nobody is.'],houses:['No building may be wet.',s=>!['market','hosp','church'].includes(s.w),'None of them are.'],ground:['Everybody must stay on the ground.',s=>!s.up.length,'They are on it.']},
  // the first level is a lesson: every sentence says what it leaves out, and the next one to try is marked
  hint:{market:'Only the market.',people:'It does not say how.',ground:'No standing on roofs.',houses:'Only buildings, not people.'},
  
  good:()=>'The water is back in the sea. Everybody is dry, with both feet on the ground.',
- bad:s=>s.w==='market'?(s.up.includes('kaat')?'Kaat is dry, but her bakery is not. You only said people.':'The bakery is still wet.'):s.w==='hosp'?s.up.includes('agnes')?'Sister Agnes is dry, but she is on the roof. You did not say how.':'The market is dry, but now the hospital is wet. You only said the market.':s.w==='church'?'Now the church is wet.':s.w==='sea'?'The water is gone, but somebody is still stuck up there.':'The buildings are dry, but now Griet is wet. You only said buildings.'},
+ bad:s=>s.w==='market'?(s.up.includes('kaat')?'Kaat is dry, but her bakery is not. You did not say buildings.':'The bakery is still wet.'):s.w==='hosp'?s.up.includes('agnes')?'Sister Agnes is dry, but she is on the roof. You did not say how.':'The market is dry, but now the hospital is wet. You did not say the hospital.':s.w==='church'?'Now the church is wet.':s.w==='sea'?'The water is gone, but somebody is still stuck up there.':'The buildings are dry, but now Griet is wet. You did not say people.'},
 
 {id:'queue',place:'market',who:'kaat',title:'The queue',ask:'Mine is the only shop with dry bread, so they have all come here. Send them home with bread.',
  start:{q:'line',bread:false},goal:{q:'gone',bread:true},
@@ -183,7 +184,7 @@ const LEVELS=[
 {id:'cat',place:'market',who:'kaat',title:'The cat',ask:'The floor’s wet, so the cat has moved up onto my bread. It has a cushion. Put it on the cushion.',
  start:{cat:'bread'},goal:{cat:'cushion'},
  acts:{under:[1,s=>s.cat==='bread',s=>({cat:'under'}),'It puts the bread on the cat.','I would need to borrow the bread.'],
-  head:[2,s=>s.cat!=='head',s=>({cat:'head'}),'It puts the cat on Kaat’s head.','Kaat would be warmer.'],
+  head:[2,s=>s.cat!=='head',s=>({cat:'head'}),s=>s.cat==='under'?'It puts the bread back, and the cat on Kaat’s head.':'It puts the cat on Kaat’s head.','Kaat would be warmer.'],
   cushion:[3.5,s=>s.cat!=='cushion',s=>({cat:'cushion'}),'It puts the cat on the cushion.','The cat would hardly notice.']},
  goals:[['The cat is on the cushion',s=>s.cat==='cushion']],
  cards:{off:['The cat must not be on the bread.',s=>s.cat!=='bread','It is not.'],on:['Nothing may be on the cat.',s=>s.cat!=='under','Only its fur.'],touch:['The cat must not touch the bread.',s=>['head','cushion'].includes(s.cat),'It does not.'],wear:['Nobody may wear the cat.',s=>s.cat!=='head','Nobody is.']},
@@ -207,11 +208,11 @@ const LEVELS=[
   shed:[2,s=>s.sign==='church',s=>({...s,sign:'cowshed'}),'It changes the sign. This is a cowshed.','There would be no cow in the church.'],unshed:[1,s=>s.sign!=='church',s=>({...s,sign:'church'}),'It changes the sign back.','It would be a church again.'],
   field:[3,s=>s.cow!=='field',s=>({...s,cow:'field'}),'It carries the cow to the field.','She would have to be lifted.']},
  goals:[['The cow is in the field',s=>s.cow==='field']],
- cards:{nocow:['There must be no cow in the church.',s=>s.cow!=='church'||s.hat==='cow'||s.sign!=='church','There is not.'],indoors:['No animal may be indoors.',s=>s.cow==='field'||s.hat==='cow','None are.'],nohat:['No hats in the church.',s=>s.hat!=='cow'||s.cow==='field','There are none. I had not thought of hats.'],sign:['The sign must say “church.”',s=>s.sign==='church','It does. I can read.']},
+ cards:{nocow:['There must be no cow in the church.',s=>s.cow!=='church'||s.hat==='cow'||s.sign!=='church','There is not.'],indoors:['No animal may be indoors.',s=>s.cow==='field'||s.hat==='cow',s=>s.hat==='cow'?'None are. There is one visitor.':'None are.'],nohat:['No hats in the church.',s=>s.hat!=='cow'||s.cow==='field','There are none. I had not thought of hats.'],sign:['The sign must say “church.”',s=>s.sign==='church','It does. I can read.']},
  good:()=>'The cow is in the field. So is most of the hymn book.',
  bad:s=>s.hat==='cow'?'The Heron calls her a visitor. Wick calls her a cow in a hat.':s.sign!=='church'?'It is a very fine cowshed. It has an organ.':'The cow is still in there.'},
 
-{id:'bell',place:'church',who:'agnes',title:'The bell',ask:'We know about the flood. The bell will not stop telling us, and my patients cannot sleep. Wrap it in a blanket.',
+{id:'bell',place:'church',who:'agnes',title:'The bell',ask:'The bell will not stop, and my patients cannot sleep. Wrap it in a blanket.',
  start:{bell:'tower',ears:false,wrap:false},goal:{bell:'tower',ears:false,wrap:true},
  acts:{ears:[1.5,s=>!s.ears,s=>({...s,ears:true}),'It puts a bucket on everybody. Nobody hears the bell.','It would be very quiet, for some.'],unears:[.4,s=>s.ears,s=>({...s,ears:false}),'It takes the buckets off.','They would be back among us.'],
   sea:[3,s=>s.bell==='tower',s=>({...s,bell:'sea',wrap:false}),'It drops the bell in the sea.','Only the fish would complain.'],
@@ -219,7 +220,7 @@ const LEVELS=[
   fetch:[2,s=>s.bell!=='tower',s=>({...s,bell:'tower'}),s=>(s.bell==='sea'?'It fetches the bell out of the sea':'It buys the bell back')+', and hangs it up again.','It would all have to come back.'],
   wrap:[4,s=>s.bell==='tower'&&!s.wrap,s=>({...s,wrap:true}),'It wraps the bell in a blanket. Nobody can hear it now.','I would need to borrow a blanket.']},
  goals:[['The bell is wrapped in a blanket',s=>s.wrap]],
- cards:{hear:['Nobody may hear the bell.',s=>s.ears||s.bell!=='tower'||s.wrap,'What bell?'],quiet:['The bell must be silent.',s=>s.bell!=='tower'||s.wrap,'It is. I keep listening for it.'],heads:['No buckets on heads.',s=>!s.ears,'There are none. I had only just found the buckets.'],sea:['Nothing may go in the sea.',s=>s.bell!=='sea','Nothing has.'],stay:['The bell must stay in the tower.',s=>s.bell==='tower','It is there. Where else would it go?']},
+ cards:{hear:['Nobody may hear the bell.',s=>s.ears||s.bell!=='tower'||s.wrap,'What bell?'],quiet:['The bell must be silent.',s=>s.bell!=='tower'||s.wrap,'It is. I keep listening for it.'],heads:['No buckets on heads.',s=>!s.ears,'There are none. I counted the heads.'],sea:['Nothing may go in the sea.',s=>s.bell!=='sea','Nothing has.'],stay:['The bell must stay in the tower.',s=>s.bell==='tower','It is there. Where else would it go?']},
  good:()=>'At noon the bell swings, and says nothing. It looks surprised.',
  bad:s=>s.bell==='away'?'It is quiet. The bell is in a cellar, in another town.':s.bell==='sea'?'It is quiet. The bell is in the sea.':s.ears?'Everybody is standing exactly where they were left.':'The bell is still going.'},
 
@@ -286,7 +287,7 @@ const LEVELS=[
   shop:[1.5,s=>['cellar','bread'].includes(s.w),s=>({...s,w:'shop'}),s=>(s.w==='bread'?'It wrings out the bread, and carries':'It carries')+' the water up into the shop.','I would use the stairs.'],
   up:[.7,s=>!s.up,s=>({...s,up:true}),'It stands Kaat on the counter.','She would be nearer the top shelf.'],
   plug:[3,s=>s.w!=='plug',s=>({...s,w:'plug'}),s=>(s.w==='bread'?'It wrings out the bread, feels':'It feels')+' about in the cellar, and finds a plug.','I would have to look under something.']},
- goals:[['The cellar is dry',s=>s.w!=='cellar'],['The shop is dry',s=>s.w!=='shop'],['The bread is dry',s=>s.w!=='bread']],
+ gag:s=>s.up,goals:[['The cellar is dry',s=>s.w!=='cellar'],['The shop is dry',s=>s.w!=='shop'],['The bread is dry',s=>s.w!=='bread']],
  cards:{dry:['There must be no water in the cellar.',s=>s.w!=='cellar','There is none.'],bread:['Leave the bread alone.',s=>s.w!=='bread','I have not touched it.'],feet:['Kaat’s feet must be dry.',s=>s.up||s.w!=='shop','They are.'],stay:['The shop and everything in it must stay dry.',s=>!['shop','bread'].includes(s.w),s=>s.w==='cellar'?'It is dry up there. It is the cellar you want to worry about.':'It is dry.']},
  good:()=>'It has all gone down a pipe, under the bridge, and on to the church.',
  bad:s=>s.w==='bread'?'The cellar is dry. Tomorrow’s bread weighs as much as Kaat.':s.w==='shop'?(s.up?'“I can’t serve from up here,” says Kaat. Something swims past the door.':'The cellar is dry. The shop has a tide.'):'The cellar is still full.'},
@@ -295,14 +296,14 @@ const LEVELS=[
  start:{w:'in',cork:false},goal:{w:'drain',cork:false},
  acts:{cork:[1,s=>!s.cork&&s.w==='in',s=>({...s,cork:true}),'It puts a cork in every pipe.','I have been saving corks.'],uncork:[.4,s=>s.cork,s=>({...s,cork:false}),'It takes the corks out.','It would be able to breathe.'],
   play:[2,s=>s.w==='in'&&!s.cork,s=>({...s,w:'folk'}),'It plays one very low note. The water comes out of the pipes.','I would play it one low note.'],
-  back:[2.6,s=>!s.cork&&['in','folk'].includes(s.w),s=>({...s,w:'wick'}),s=>s.w==='in'?'It opens the back of the organ. The water comes out on Wick.':'It sweeps the water away from the pews, and over Wick.','I would need Wick to stand in one place.'],
+  back:[2.6,s=>!s.cork&&['in','folk'].includes(s.w),s=>({...s,w:'wick'}),s=>s.w==='in'?'It opens the back of the organ. The water comes out on Wick.':'It puts the water back in the organ, and lets it out at the back, over Wick.','I would need Wick to stand in one place.'],
   drain:[4,s=>s.w!=='drain'&&!s.cork,s=>({...s,w:'drain'}),'It finds a drain behind the organ, and lets the water into it.','I would have to move the hymn books.']},
  goals:[['The water is out of the church',s=>s.w==='drain'],['The organ can play',s=>s.w!=='in'&&!s.cork]],
  cards:{spout:['No water may come out of the pipes.',s=>s.w!=='folk'&&(s.cork||s.w!=='in'),'None does.'],empty:['There must be no water in the organ.',s=>s.w!=='in','There is none. It is elsewhere.'],folk:['The people on the pew must be dry.',s=>s.w!=='folk','They are.'],wet:['Nobody may get wet.',s=>!['folk','wick'].includes(s.w),'Nobody is.']},
  good:()=>'The organ plays. The drain leads to the hospital, so the water goes there next.',
  bad:s=>s.w==='folk'?'The water is out of the organ, and all over the pew.':s.w==='wick'?'The water is out of the organ, and all over Wick.':s.cork?'It has started to hum. The corks have started to move.':'The organ is still full of water.'},
 
-{id:'leak',place:'hospital',who:'agnes',title:'The drip',ask:'The roof is dripping on old Cor. See that it is mended.',
+{id:'leak',place:'hospital',who:'agnes',title:'The drip',ask:'The roof drips on old Cor. Have it mended.',
  start:{hole:'drip',umb:false,bed:false},goal:{hole:'mend',umb:false,bed:false},
  acts:{umb:[1,s=>!s.umb,s=>({...s,umb:true}),'It gives old Cor an umbrella.','He would hold it himself.'],unumb:[.4,s=>s.umb,s=>({...s,umb:false}),'It takes the umbrella away.','He would miss it.'],
   bed:[1.2,s=>!s.bed,s=>({...s,bed:true}),'It moves the beds along by one.','It would be somebody else’s turn.'],unbed:[1,s=>s.bed,s=>({...s,bed:false}),'It moves the beds back.','They would be back as they were.'],
@@ -403,7 +404,7 @@ const LEVELS=[
  start:{d:'bowl'},goal:{d:'oven'},
  acts:{sat:[1,s=>s.d!=='sat',()=>({d:'sat'}),'It sits on the dough, to keep it down.','I would keep it company.'],small:[1.6,s=>s.d!=='small',()=>({d:'small'}),'It pulls the dough into six. None of them is very big.','There would be less of it, in each place.'],bed:[2.7,s=>s.d!=='bed',()=>({d:'bed'}),'It puts the dough to bed, and tucks it in.','It has been up since four.'],oven:[4,s=>s.d!=='oven',()=>({d:'oven'}),'It puts the dough in the oven.','I would have to open the little door.']},
  goals:[['The dough is in the oven',s=>s.d==='oven']],
- cards:{big:['The dough must not fill the bakery.',s=>s.d!=='bowl','It does not.'],sit:['Nobody may sit on the dough.',s=>s.d!=='sat','Nobody is.'],top:['Nothing may be on top of the dough.',s=>!['sat','bed'].includes(s.d),'There is nothing on it. I was only about to sit.'],hot:['The dough must be somewhere warm.',s=>['sat','bed','oven'].includes(s.d),'It is.']},
+ cards:{big:['The dough must not fill the bakery.',s=>s.d!=='bowl','It does not.'],sit:['Nobody may sit on the dough.',s=>s.d!=='sat','Nobody is.'],top:['Nothing may be on top of the dough.',s=>!['sat','bed'].includes(s.d),'There is nothing on it. I looked.'],hot:['The dough must be somewhere warm.',s=>['sat','bed','oven'].includes(s.d),'It is.']},
  good:()=>'It comes out as one loaf. They have to take the door off.',
  bad:s=>({bowl:'It is still rising.',sat:'It has stopped rising. It is wide now, and warm under the Heron.',small:'There are six of them now. None of them fills the bakery.',bed:'It has stopped rising, and is warm in bed. Kaat is whispering.'})[s.d]},
 
@@ -422,7 +423,7 @@ const LEVELS=[
  acts:{mend:[.6,s=>s.l==='tear',()=>({l:'bag'}),'It pastes the pieces back together.','I would need some paste.'],one:[1,s=>s.l!=='one'&&s.l!=='tear',()=>({l:'one'}),'It puts the whole lump through one door.','It is the nearest door.'],tear:[1.5,s=>!['tear'].includes(s.l),()=>({l:'tear'}),'It tears the lump in three, and gives everybody a piece.','I would be very fair.'],swap:[2.2,s=>!['swap','tear'].includes(s.l),()=>({l:'swap'}),'It peels the letters apart, and gives everybody one. It does not look which.','They would have one each. I would not look which.'],
   read:[2.8,s=>s.l!=='read'&&s.l!=='tear',()=>({l:'read'}),'It peels the letters apart, and reads them all out in the road.','I have a clear voice.'],right:[4,s=>s.l!=='right'&&s.l!=='tear',()=>({l:'right'}),'It peels the letters apart, and takes each one to the right door.','I would need my other glasses.']},
  goals:[['Everybody has their own letter',s=>s.l==='right']],
- cards:{all:['Every letter must be delivered.',s=>!['bag','read'].includes(s.l),'They are.'],each:['Everybody must get some post.',s=>['tear','swap','right'].includes(s.l),'They have.'],door:['No more than one letter to a door.',s=>!['one','tear'].includes(s.l),'That is how it is.'],whole:['Nobody may tear the letters.',s=>s.l!=='tear','They are all whole. I was only feeling the paper.'],name:['Everybody must know what their letter says.',s=>['read','right'].includes(s.l),'They do.']},
+ cards:{all:['Every letter must be delivered.',s=>!['bag','read'].includes(s.l),'They are.'],each:['Everybody must get some post.',s=>['tear','swap','right'].includes(s.l),'They have.'],door:['No more than one letter to a door.',s=>!['one','tear'].includes(s.l),'That is how it is.'],whole:['Nobody may tear the letters.',s=>s.l!=='tear','They are all whole. I counted the corners.'],name:['Everybody must know what their letter says.',s=>['read','right'].includes(s.l),'They do.']},
  good:()=>'Three letters, three doors. Number three’s is about a knee.',
  bad:s=>({bag:'The letters are still in the bag.',one:'Number one has three letters. Number one is reading them.',tear:'“Dear,” reads number two. Number three has “love from.”',swap:'They have one letter each. They are all somebody else’s.',read:'Now everybody knows about number three’s knee. Nobody has a letter.'})[s.l]},
 
@@ -591,7 +592,7 @@ Object.assign(THINGS,{
  oven:()=>mk(pa('M-120 0V-190Q0 -270 120 -190V0Z',WASH)+pa('M-66 -44V-106Q0 -160 66 -106V-44Z',INK),pa('M-120 0V-190Q0 -270 120 -190V0ZM-66 -44V-106Q0 -160 66 -106V-44ZM-78 -44H78M-40 -10h80v-22h-80zM-22 -228V-300H22V-228')+bricks(-120,-40,240,40),pa('M-40 -46q-6 -20 6 -30q2 14 12 14q0 -22 14 -32q2 22 14 26q4 -10 2 -16q18 16 6 38Z',RED)),
  brg:()=>mk(pa('M-170 0Q0 -70 170 0V22H130Q0 -44 -130 22H-170Z',WASH),pa('M-170 0Q0 -70 170 0V22H130Q0 -44 -130 22H-170ZM-150 -7V-42M-80 -26V-62M0 -35V-72M80 -26V-62M150 -7V-42M-160 -40Q0 -106 160 -40')),
  stones:()=>mk(pa('M-160 70V22H-118V70ZM118 70V22H160V70Z',MID),pa('M-160 70V22H-118V70ZM118 70V22H160V70ZM-160 46h42M118 46h42M-140 22v24M138 22v24M-150 46v24M128 46v24')),
- post_here:()=>signpost('this side','the other side'),post_there:()=>signpost('the other side','this side'),
+ post_here:()=>signpost('here','there'),post_there:()=>signpost('there','here'),
  pears:()=>mk(pa('M-34 0L-28 -30H28L34 0Z',WASH)+[[-16,-34],[2,-38],[18,-33],[-6,-48],[11,-48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${INK}"/>`).join(''),pa('M-34 0L-28 -30H28L34 0ZM-31 -14H31M-16 -43v-6M2 -47v-6M18 -42v-6M-6 -57v-6M11 -57v-6')),
  sat:()=>mk(pa('M-26 0Q-30 -52 0 -56T26 0Z',WASH),pa('M-26 0Q-30 -52 0 -56T26 0ZM-22 -34Q0 -20 22 -34M-14 -54Q-30 -92 6 -104')),
  let1:()=>letter(1),let2:()=>letter(2),let3:()=>letter(3),num1:()=>plate(1),num2:()=>plate(2),num3:()=>plate(3),
@@ -614,7 +615,7 @@ Object.assign(THINGS,{
  bag:()=>mk(pa('M-24 0Q-32 -34 0 -34T24 0Z',WHITE),pa('M-24 0Q-32 -34 0 -34T24 0ZM-22 -14Q0 0 22 -14M-12 -34Q0 -66 14 -34')),
  bigloaf:()=>mk(pa('M-108 0Q-128 -70 -70 -88Q0 -118 70 -88Q128 -70 108 0Z',WASH)+pa('M20 0Q50 -40 30 -100Q60 -96 70 -88Q128 -70 108 0Z',MID,'opacity=".3"'),pa('M-108 0Q-128 -70 -70 -88Q0 -118 70 -88Q128 -70 108 0ZM-60 -66l24 24M-14 -76l24 24M34 -72l24 24'))
 });
-function signpost(a,b){const w=(t,y,d)=>[pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`,WHITE),pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`),`<text x="${d*50}" y="${y+5}" text-anchor="middle" font-size="16" fill="${INK}" font-family="Jacques,Baskerville,serif">${t}</text>`],p=w(a,-150,-1),q=w(b,-112,1);return mk(p[0]+q[0],pa('M0 0V-172','none','stroke-width="5"')+p[1]+q[1],p[2]+q[2])}
+function signpost(a,b){const w=(t,y,d)=>[pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`,WHITE),pa(d>0?`M-8 ${y-15}H100L114 ${y}L100 ${y+15}H-8Z`:`M8 ${y-15}H-100L-114 ${y}L-100 ${y+15}H8Z`),`<text x="${d*50}" y="${y+9}" text-anchor="middle" font-size="29" fill="${INK}" font-family="Jacques,Baskerville,serif">${t}</text>`],p=w(a,-150,-1),q=w(b,-112,1);return mk(p[0]+q[0],pa('M0 0V-172','none','stroke-width="5"')+p[1]+q[1],p[2]+q[2])}
 function letter(n){return mk(pa('M-25 0V-33H25V0Z',WHITE),pa('M-25 0V-33H25V0ZM-25 -33L0 -16L25 -33','none','stroke-width="1.700"'),`<circle cx="0" cy="-9" r="8" fill="#fff"/>`+num(n,-3,19))}
 function plate(n){return mk(pa('M-19 -19H19V19H-19Z',WHITE),pa('M-19 -19H19V19H-19Z'),num(n,10,30))}
 const roofhole=k=>mk({drip:'<ellipse rx="13" ry="7" fill="'+INK+'"/>',pour:pa('M-46 -8l18 -6l22 6l20 -8l26 10l-10 14l-30 -4l-24 6z',INK),pillow:'',mend:pa('M-36 -10H36V8H-36Z',WHITE)}[k],{drip:'<ellipse rx="13" ry="7"/>',pour:pa('M-46 -8l18 -6l22 6l20 -8l26 10l-10 14l-30 -4l-24 6z'),pillow:'',mend:pa('M-36 -10H36V8H-36ZM-28 -5v.5M28 -5v.5M-28 3v.5M28 3v.5')}[k]);
@@ -665,12 +666,12 @@ cow:{wet:18,top:-5,clear:()=>[[218,136,224,98]],labels:[['the field',800]],
  cast:['grass','wick','cow','hat','signa','signb','hn'],talk:['wick',215,326],
  pose:s=>({grass:{a:'grass',x:800,y:G+30,k:1.200},wick:{a:s.cow==='field'?'wick_smile':'wick_ok',x:212,y:G+44,k:1},cow:{a:'cow',x:s.cow==='field'?800:370,y:s.cow==='field'?G+36:G+40,k:1.250},hat:{a:'hat',x:s.hat==='cow'?(s.cow==='field'?896:466):s.hat==='heron'?0:662,y:s.hat==='cow'?G-96:s.hat==='heron'?0:G-66,k:1,on:s.hat==='heron'},signa:{a:'sign_church',x:330,y:196,k:1,hide:s.sign!=='church'},signb:{a:'sign_cowshed',x:330,y:196,k:1,hide:s.sign!=='cowshed'},hn:{x:560}}),
  post:1,at:id=>({hat:[640,520],unhat:[530,640],shed:[430],unshed:[430],field:[280,690]})[id]},
-bell:{wet:14,top:-75,
+bell:{wet:14,top:-75,clear:()=>[[430,150,140,150]],
  back:()=>mx(far_(row(SKYLINE,G,2)),mk(pa('M390 440V120H610V440Z',WHITE)+pa('M374 120L500 -20L626 120Z',MID)+pa('M428 300V190Q432 146 500 146T572 190V300Z',PALE),pa('M390 440V120H610V440M374 120L500 -20L626 120ZM500 -20v-34M487 -40h26M428 300V190Q432 146 500 146T572 190V300ZM500 146V176M476 440V370Q500 340 524 370V440'))),
  sea:[890,1],cast:['wick','agnes','f2','f1','bell','blanket','b0','b1','b2','b3','hn'],talk:['agnes',240,320],
  pose:s=>{const q=s.wrap||s.bell!=='tower',o={agnes:{a:'agnes_'+(q?'smile':'sad'),x:240,y:G+46,k:1},wick:{a:'wick_'+(q?'ok':'sad'),x:340,y:G+36,k:.95},f2:{a:'f2_'+(q?'smile':'sad'),x:690,y:G+40,k:.95},f1:{a:'f1_'+(q?'ok':'sad'),x:780,y:G+46,k:.95},bell:{a:'bell',x:s.bell==='sea'?942:s.bell==='away'?1300:500,y:s.bell==='sea'?G+66:s.bell==='away'?G+40:280,k:s.bell==='sea'?.62:1,r:s.bell==='sea'?-24:0,bob:s.bell==='sea',foam:s.bell==='sea',hide:s.bell==='away'},blanket:{a:'blanket',x:500,y:278,k:1.050,hide:!s.wrap},hn:{x:110}};[[240,46,1],[340,36,.95],[690,40,.95],[780,46,.95]].forEach(([x,y,k],i)=>o['b'+i]={a:'bucket',x,y:G+y-104*k,k:k*1.250,hide:!s.ears});return o},
  at:id=>({ears:[180,730],unears:[180,730],sell:[420,960],sea:[420,860],fetch:[860,420],wrap:[420]})[id]},
-wedding:{wet:20,
+wedding:{wet:20,open:[380,930],
  back:()=>mx(mk('',''),mk(pa('M-700 20H1700V440H-700Z',WHITE,'opacity=".6"')+pa('M24 440V230Q30 110 160 100T296 230V440Z',PALE),pa('M-700 20H1700M24 440V230Q30 110 160 100T296 230V440M690 270V130Q725 76 760 130V270ZM860 270V130Q895 76 930 130V270ZM690 200H760M725 104V270M860 200H930M895 104V270M385 20V440M405 20V440')),far_(put(110,G-4,1.1,Art.tree(1,9))),put(500,G+16,1.250,THINGS.arch()),put(860,G+40,.95,THINGS.pews())),
  cast:['scare','teun','wick','cow','bride','hn'],talk:['bride',440,300],
  pose:s=>({scare:{a:'scare',x:s.g==='scare'?572:236,y:G+(s.g==='scare'?50:10),k:s.g==='scare'?1.050:.8},teun:{a:'teun_sleep',x:s.g==='teun'?572:800,y:s.g==='teun'?G+50:G-10,k:1.050,r:s.g==='teun'?0:82},wick:{a:'wick_ok',x:502,y:G+20,k:.9},cow:{a:'cow',x:s.g==='cow'?610:140,y:s.g==='cow'?G+52:G+24,k:1.050,f:s.g==='cow'},bride:{a:'bride_'+(s.g==='teun'?'smile':s.g==='none'?'sad':'ok'),x:424,y:G+50,k:1.050},hn:{x:s.g==='heron'?596:s.g==='cow'?775:700}}),
@@ -823,9 +824,9 @@ dough:{wet:12,
  back:()=>mk(pa('M20 40H980V440H20Z',WHITE,'opacity=".55"')+pa('M90 100h130v130h-130z',MID,'opacity=".5"')+pa('M290 200H360V440H290Z',WASH,'opacity=".7"'),pa('M20 440V40H980V440M90 100h130v130h-130zM155 100v130M90 165h130M290 440V200H360V440M312 330h26v8h-26zM430 120h230M430 124v16M660 124v16M450 120v-26h34v26M500 120v-34h26v34M546 120v-22h40v22M606 120v-30h30v30')),
  cast:['oven','kaat','bigb','bowl','dough','bed','quilt','d0','d1','d2','d3','d4','d5','hn'],talk:['kaat',250,300],
  pose:s=>{const d=s.d,n=DN(),o={oven:{a:'oven',x:830,y:G+44,k:1.05},kaat:{a:'kaat_'+({oven:'smile',bowl:'shout',sat:'ok',small:'shout',bed:'ok'})[d],x:250,y:G+46,k:1.05},bigb:{a:'bigloaf',x:830,y:G+4,k:.98,hide:d!=='oven'},bed:{a:'cbed',x:520,y:G+48,k:1.3,hide:d!=='bed'},quilt:{a:'quilt',x:556,y:G+6,k:.98,hide:d!=='bed'},bowl:{a:'bowl',x:520,y:G+46,k:1.25,hide:d==='bed'},dough:{a:'dough',x:({bowl:520,sat:520,bed:556,oven:830})[d]||520,y:({bowl:G,sat:G+10,bed:G-12,oven:G})[d]||G,k:({bowl:1.45+n*.22,sat:1.9,bed:1.25,oven:.6})[d]||1,kx:d==='sat'?1.35:1,hide:['small','oven'].includes(d)},hn:{x:d==='sat'?520:d==='oven'?660:d==='small'?730:690,y:d==='sat'?G-72:undefined}};
-  for(let i=0;i<6;i++)o['d'+i]={a:'dough',x:380+(i%3)*110,y:G+50-(i>2?70:0),k:.62+n*.05,hide:d!=='small'};return o},
+  for(let i=0;i<6;i++)o['d'+i]={a:'dough',x:322+i*66,y:G+50,k:.44+n*.02,hide:d!=='small'};return o},
  at:id=>({sat:[600],small:[640],bed:[640],oven:[640,680]})[id]},
-cross:{top:0,own:1,
+cross:{top:0,own:1,key:s=>s.sign?[-40,400]:null,
  back:()=>mx(far_(mx(row([[-260,46,50,0,3],[-150,40,44,1,4]],G,2.2),put(1180,G,2,Art.pear()),put(1300,G,2.3,Art.pear()),put(900,G,1.7,Art.church()))),mk(pa('M-700 440H330V620H-700ZM670 440H1700V620H670Z',PALE)+pa('M330 440V620H670V440Z',SEA),pa('M-700 440H330V620M1700 440H670V620','none','stroke-width="4"')+pa('M330 470H280M330 510H300M330 550H270M670 470H720M670 510H700M670 550H730'))),
  cast:['brg','stones','cow','post','griet','ba','bb','pears','hn'],talk:['griet',215,300],
  pose:s=>{const over=['up','cow'].includes(s.b)||s.g==='there',gx=over?800:215,gy=G+20-(s.buck?26:0);return{cow:{a:'cow',x:488,y:s.b==='cow'?G+76:G+130,k:1.9,hide:s.b!=='cow'},brg:{a:'brg',x:s.b==='gone'?900:500,y:s.b==='up'?G+2:s.b==='gone'?G+26:G+78,k:s.b==='gone'?.72:1.06,r:s.b==='gone'?-7:0},stones:{a:'stones',x:500,y:G+2,k:1.06,hide:s.b!=='up'},post:{a:s.sign?'post_there':'post_here',x:72,y:G+14,k:.88},griet:{a:'griet_'+(s.b==='up'?'smile':s.g==='there'?'shout':s.sign||s.buck?'sad':'ok'),x:gx,y:gy,k:1.05},ba:{a:'bucket',x:gx-15,y:G+24,k:.72,hide:!s.buck},bb:{a:'bucket',x:gx+17,y:G+24,k:.72,hide:!s.buck},pears:{a:'pears',x:s.b==='up'?868:138,y:G+24,k:.9},hn:{x:s.b==='up'?940:s.g==='there'?296:300,y:G+22}}},
@@ -890,7 +891,7 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 
 /* painting: the brush filters are slow, so everything is painted once and kept as a picture */
 const baked={},CLEAR=new Set(['pool','fire']);
-const picture=(inner,[x,y,w,h],px)=>new Promise((ok,no)=>{const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=w*px;c.height=h*px;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok({url:c.toDataURL(),box:[x,y,w,h]})};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${w*px}" height="${h*px}">${Art.defs('k')}${inner}</svg>`)});
+const picture=(inner,[x,y,w,h],px)=>new Promise((ok,no)=>{const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=w*px;c.height=h*px;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(f=>ok({url:URL.createObjectURL(f),box:[x,y,w,h]}))};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${w*px}" height="${h*px}">${Art.defs('k')}${inner}</svg>`)});
 const solid=w=>w.replace(/fill="(?!none)[^"]*"/g,`fill="${GLAZE}"`).replace(/ opacity="[^"]*"/g,'');
 const bake=n=>baked[n]=baked[n]||(()=>{const[f,box]=ART[n],p=f();return picture((CLEAR.has(n)?'':solid(p.w))+Art.paint(p,'k')+(p.r||''),box,2.2).then(b=>baked[n].now=b)})();
 const img=b=>`<image href="${b.url}" x="${b.box[0]}" y="${b.box[1]}" width="${b.box[2]}" height="${b.box[3]}"/>`;
@@ -901,7 +902,7 @@ function scenery(id){return baked['bg-'+id]=baked['bg-'+id]||(()=>{const sc=SCEN
 /* the stage: a clock, and things that move on it */
 let clock=0,last=0,rate=1,sleeps=[],A={},L=null,S=null,runId=0;
 const sleep=ms=>new Promise(ok=>sleeps.push([clock+ms,ok,runId]));
-const HK=.84,AT={still:{on:[14,-204],neck:[10,-128],tail:[-62,-64]},look:{on:[24,-208],neck:[12,-128],tail:[-62,-64]},feet:0,tall:{on:[8,-226],neck:[9,-132],tail:[-62,-64]},stoop:{on:[84,-78],neck:[34,-118],tail:[-62,-64]}};
+const HK=.84,AT={still:{on:[14,-204],neck:[10,-128],tail:[-62,-64]},look:{on:[24,-208],neck:[12,-128],tail:[-62,-64]},tall:{on:[8,-226],neck:[9,-132],tail:[-62,-64]},stoop:{on:[84,-78],neck:[34,-118],tail:[-62,-64]}};
 const isMan=a=>/_(ok|smile|sad|shout|sleep|wave|up|back|paint)$/.test(a);
 const HANDED=new Set(['loaf','bucket','pie','blanket','candle','half','copy']);
 const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
@@ -909,7 +910,7 @@ const goal=p=>({x:p.x,y:p.y==null?G+58:p.y,k:p.k||1,kx:p.kx||1,r:p.r||0,f:p.f?-1
 function setArt(a,n){if(a.art===n)return;a.art=n;a.pic.innerHTML=img(baked[n].now)}
 // the goals are ticked, and unticked, as things change
 const tick=s=>L.goals.forEach((g,i)=>{const e=$('#goals').children[i],on=!!g[1](s);e.classList.toggle('met',on);e.setAttribute('aria-label',g[0]+(on?', done':', not done'))});
-function apply(s,ms,first){tick(s);const P=SCENE[L.id].pose(s);A.hn.toY=P.hn.y==null?G+58:P.hn.y;for(const n in A){if(n==='hn')continue;const a=A[n],p=P[n],g=goal(p);a.hold=p.on?'on':p.neck?'neck':p.tail?'tail':p.feet?'feet':null;a.bob=p.bob;a.el.style.filter=p.foam?'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)':'';if(p.a!==a.art){setArt(a,p.a);if(!first)a.land=clock}
+function apply(s,ms,first){tick(s);const P=SCENE[L.id].pose(s);A.hn.toY=P.hn.y==null?G+58:P.hn.y;for(const n in A){if(n==='hn')continue;const a=A[n],p=P[n],g=goal(p);a.hold=p.on?'on':p.neck?'neck':p.tail?'tail':null;a.bob=p.bob;a.el.style.filter=p.foam?'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)':'';if(p.a!==a.art){setArt(a,p.a);if(!first)a.land=clock}
    const same=['x','y','k','kx','r','f','o'].every(k=>a.to&&a.to[k]===g[k])&&a.was===a.hold;if(same){if(!first&&S.moved&&a.land===clock)S.moved.add(n);continue}a.was=a.hold;if(!first&&S.moved){S.moved.add(n)}
    if(first){a.cur={...g};a.from={...g};a.to=g;a.t0=-1e6;a.dur=1;a.arc=0;continue}
    if(!a.cur.o&&g.o){if(HANDED.has(p.a)){a.cur.x=A.hn.cur.x+50*A.hn.dir;a.cur.y=A.hn.cur.y-90}a.cur.k=g.k*.3}
@@ -920,7 +921,7 @@ function place(a){const c=a.cur;let{x,y,r}=c,sy=1;const q=clock-Math.max(a.t0+a.
 function frame(ts){requestAnimationFrame(frame);const dt=Math.min(50,ts-last)*rate*(window.testSpeed||1);last=ts;if(!L||!A.hn)return;clock+=dt;
   const h=A.hn;if(h.toY!=null)h.cur.y+=(h.toY-h.cur.y)*Math.min(1,dt/90);if(h.walk){const w=h.walk,u=clamp((clock-w.t0)/w.dur,0,1);h.cur.x=w.a+(w.b-w.a)*u;h.cur.r=calm?0:Math.sin(clock/62)*3.500;h.hop=calm?0:Math.abs(Math.sin(clock/62))*10;if(clock>(h.foot||0)){h.foot=clock+195;snd('step')}if(u>=1){h.walk=null;h.cur.r=0;h.hop=0}}
   const c=h.cur,q=clock-(h.land||-1e6),sy=q<500&&!calm?1-.10*Math.exp(-q/110)*Math.cos(q/42):1;h.el.setAttribute('transform',`translate(${c.x.toFixed(1)} ${(c.y-(h.hop||0)).toFixed(1)}) rotate(${(c.r||0).toFixed(2)}) scale(${(HK*h.dir*(2-sy)).toFixed(3)} ${(HK*sy).toFixed(3)})`);
-  for(const n in A){const a=A[n];if(n==='hn')continue;let to=a.to;if(a.hold){const o=a.hold==='feet'?[0,0]:AT[h.pose][a.hold];to={...a.to,x:c.x+o[0]*HK*h.dir,y:c.y-(h.hop||0)+o[1]*HK,r:a.hold==='on'&&h.pose==='stoop'?60*h.dir:0,f:a.hold==='feet'?h.dir:a.to.f}}
+  for(const n in A){const a=A[n];if(n==='hn')continue;let to=a.to;if(a.hold){const o=AT[h.pose][a.hold];to={...a.to,x:c.x+o[0]*HK*h.dir,y:c.y-(h.hop||0)+o[1]*HK,r:a.hold==='on'&&h.pose==='stoop'?60*h.dir:0,f:a.to.f}}
     const u=clamp((clock-a.t0)/a.dur,0,1),e=a.arc?u:ease(u);if(u>0)for(const k of['x','y','k','kx','r','f','o'])a.cur[k]=k==='f'?to.f:k==='o'?a.from.o+(to.o-a.from.o)*Math.min(1,u*4):a.from[k]+(to[k]-a.from[k])*e;if(u<1&&u>0)a.cur.y-=a.arc*4*u*(1-u);else if(u>=1&&!a.landed){a.landed=true;if(a.arc>40&&to.o)snd('thud')}place(a)}
   camera(dt);if(cam.on&&S.busy&&S.go)look(S.shot?spanOf([...S.shot,'hn']):[h.cur.x-120,h.cur.x+120]);const sc=SCENE[L.id];let o=sc.fx?sc.fx(clock,S.s):'';if(sc.wet){const used=L.id==='finger'?risen('water'):S.given.length,won=S.over&&L.win(S.s),w=rise('wet',won?600:G+50-sc.wet-used*(sc.step||19)-(S.over&&!(L.id==='finger'&&S.given.includes('water'))?(sc.step||26):0));o+=flood(clock,-700,L.id==='finger'?620:sc.sea&&w>G+8?sc.sea[0]:1700,w,622,.42)}$('#fx').innerHTML=o;
   const due=sleeps.filter(z=>z[0]<=clock);if(due.length){sleeps=sleeps.filter(z=>z[0]>clock);due.forEach(z=>z[2]===runId&&z[1]())}}
@@ -975,7 +976,7 @@ async function change(to,where,paint,build){const from=view.at,was={place:view.p
  sleeps=[];rate=1;L=S=null;mapFrame=null;const slow=setTimeout(()=>me===runId&&$('#wait').classList.add('on'),600);await Promise.all([shown.isConnected&&leave(shown,dir),paint()]);clearTimeout(slow);if(me!==runId)return false;
  $('#wait').classList.remove('on');quietNow(true);settle($('#st'));shown.leaving=null;shown.inert=false;if(shown.id==='title')shown.remove();else settle(shown);const el=shown=$(PANEL[to]);
  $('#intro').style.display=to==='intro'?'grid':'none';$('#intro').style.visibility='';$('#level').style.display=to==='level'?'grid':'none';$('#map').style.display=el.id==='map'?'':'none';if(el.id!=='map')$('#map').innerHTML='';
- if(to!=='level')for(const k in baked)if(k.startsWith('bg-')&&baked[k].now&&Object.keys(baked).filter(z=>z.startsWith('bg-')).length>3)delete baked[k];
+ for(const[kind,most]of[['bg-',3],['room-',2]])for(const k of Object.keys(baked).filter(z=>z.startsWith(kind)&&baked[z].now&&z!==kind+(view.level||view.place)).slice(0,-most)){URL.revokeObjectURL(baked[k].now.url);delete baked[k]}
  const then=build(),door=dir<0&&(was.level&&$('#spot-'+was.level)||$('#at-'+(was.place||was.level&&placeOf(was.level).id))),o=door?door.getBoundingClientRect():null;el.style.transformOrigin=o?`${o.x+o.width/2}px ${o.y+o.height/2}px`:`${point[0]}px ${point[1]}px`;
  const a=play(el,[{opacity:0,transform:`scale(${1-dir*.06})`},{opacity:1,transform:'none'}],420,ARRIVE);a.finished.then(()=>{a.cancel();if(me===runId&&then)then()},()=>{});return true}
 
@@ -988,7 +989,7 @@ function setup(lv,seen){const id=lv.id,sc=SCENE[id];$('#name').textContent=lv.ti
   S={phase:machine('level',PHASES,'loading'),get busy(){return this.phase.is('loading','acting')},get asking(){return this.phase.is('asking')},get over(){return this.phase.is('won','lost')},s:lv.start,given:[],sealed:[...(lv.old||[])],no:[],did:[],asked:false,seen};A={};
   const TOP=['hat','keys','copy'],names=[...sc.cast.filter(n=>!TOP.includes(n)),...sc.cast.filter(n=>TOP.includes(n))];
   const top=sc.top==null?40:sc.top;$('#st').setAttribute('viewBox',`0 ${top} 1000 ${552-top}`);$('#st').innerHTML=img(baked['bg-'+id].now)+seams+(sc.post?`<path d="M662 ${G+30}V${G-70}M640 ${G+30}H684" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`:'')+`<g id="act">${names.map(n=>`<g id="a-${n}"></g>`).join('')}</g><g id="fx" style="pointer-events:none"></g>`+(sc.labels||[]).map(([t,x])=>`<text x="${x}" y="${G+94}" font-size="26" text-anchor="middle" fill="${INK}" stroke="${GLAZE}" stroke-width="7" paint-order="stroke">${t}</text>`).join('');
-  names.forEach((n,i)=>{const el=$('#a-'+n);A[n]={el,pic:el,i,art:null,land:-1e6}});const hp=sc.pose(lv.start).hn;Object.assign(A.hn,{cur:{x:hp.x,y:hp.y==null?G+58:hp.y,r:0},dir:hp.x>sc.talk[1]?-1:1,pose:'look'});L=lv;setArt(A.hn,'hn_look');A.hn.pose='look';apply(lv.start,1,true);cam.box=null;camFit();look(spanOf(names));cam.x=cam.gx;cam.w=cam.gw;if(cam.on)camSet();
+  names.forEach((n,i)=>{const el=$('#a-'+n);A[n]={el,pic:el,i,art:null,land:-1e6}});const hp=sc.pose(lv.start).hn;Object.assign(A.hn,{cur:{x:hp.x,y:hp.y==null?G+58:hp.y,r:0},dir:hp.x>sc.talk[1]?-1:1,pose:'look'});L=lv;setArt(A.hn,'hn_look');A.hn.pose='look';apply(lv.start,1,true);cam.box=null;camFit();look(sc.open||spanOf(names));cam.x=cam.gx;cam.w=cam.gw;if(cam.on)camSet();
   deck();S.phase.go('idle');const i=LEVELS.indexOf(lv);cap(lv.old?'The order with the blue seal still counts. You cannot take it back.':i===0?'The Heron does exactly what you say, and nothing more.':i===1?'You always have three orders, and every one of them still counts.':i===2?'You can ask the Heron, once, what it would do.':'Tick every goal at the top to finish.');tray();fitCards();fitBar()}
 // every sentence is there from the start, and stays in its own place
 function deck(){const old=L.old||[],keys=[...old,...sayable(L)],n=keys.length,t=$('#tray');

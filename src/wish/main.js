@@ -29,7 +29,7 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 
 /* painting: the brush filters are slow, so everything is painted once and kept as a picture */
 const baked={},CLEAR=new Set(['pool','fire']);
-const picture=(inner,[x,y,w,h],px)=>new Promise((ok,no)=>{const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=w*px;c.height=h*px;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok({url:c.toDataURL(),box:[x,y,w,h]})};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${w*px}" height="${h*px}">${Art.defs('k')}${inner}</svg>`)});
+const picture=(inner,[x,y,w,h],px)=>new Promise((ok,no)=>{const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=w*px;c.height=h*px;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(f=>ok({url:URL.createObjectURL(f),box:[x,y,w,h]}))};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="${NS}" viewBox="${x} ${y} ${w} ${h}" width="${w*px}" height="${h*px}">${Art.defs('k')}${inner}</svg>`)});
 const solid=w=>w.replace(/fill="(?!none)[^"]*"/g,`fill="${GLAZE}"`).replace(/ opacity="[^"]*"/g,'');
 const bake=n=>baked[n]=baked[n]||(()=>{const[f,box]=ART[n],p=f();return picture((CLEAR.has(n)?'':solid(p.w))+Art.paint(p,'k')+(p.r||''),box,2.2).then(b=>baked[n].now=b)})();
 const img=b=>`<image href="${b.url}" x="${b.box[0]}" y="${b.box[1]}" width="${b.box[2]}" height="${b.box[3]}"/>`;
@@ -40,7 +40,7 @@ function scenery(id){return baked['bg-'+id]=baked['bg-'+id]||(()=>{const sc=SCEN
 /* the stage: a clock, and things that move on it */
 let clock=0,last=0,rate=1,sleeps=[],A={},L=null,S=null,runId=0;
 const sleep=ms=>new Promise(ok=>sleeps.push([clock+ms,ok,runId]));
-const HK=.84,AT={still:{on:[14,-204],neck:[10,-128],tail:[-62,-64]},look:{on:[24,-208],neck:[12,-128],tail:[-62,-64]},feet:0,tall:{on:[8,-226],neck:[9,-132],tail:[-62,-64]},stoop:{on:[84,-78],neck:[34,-118],tail:[-62,-64]}};
+const HK=.84,AT={still:{on:[14,-204],neck:[10,-128],tail:[-62,-64]},look:{on:[24,-208],neck:[12,-128],tail:[-62,-64]},tall:{on:[8,-226],neck:[9,-132],tail:[-62,-64]},stoop:{on:[84,-78],neck:[34,-118],tail:[-62,-64]}};
 const isMan=a=>/_(ok|smile|sad|shout|sleep|wave|up|back|paint)$/.test(a);
 const HANDED=new Set(['loaf','bucket','pie','blanket','candle','half','copy']);
 const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
@@ -48,7 +48,7 @@ const goal=p=>({x:p.x,y:p.y==null?G+58:p.y,k:p.k||1,kx:p.kx||1,r:p.r||0,f:p.f?-1
 function setArt(a,n){if(a.art===n)return;a.art=n;a.pic.innerHTML=img(baked[n].now)}
 // the goals are ticked, and unticked, as things change
 const tick=s=>L.goals.forEach((g,i)=>{const e=$('#goals').children[i],on=!!g[1](s);e.classList.toggle('met',on);e.setAttribute('aria-label',g[0]+(on?', done':', not done'))});
-function apply(s,ms,first){tick(s);const P=SCENE[L.id].pose(s);A.hn.toY=P.hn.y==null?G+58:P.hn.y;for(const n in A){if(n==='hn')continue;const a=A[n],p=P[n],g=goal(p);a.hold=p.on?'on':p.neck?'neck':p.tail?'tail':p.feet?'feet':null;a.bob=p.bob;a.el.style.filter=p.foam?'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)':'';if(p.a!==a.art){setArt(a,p.a);if(!first)a.land=clock}
+function apply(s,ms,first){tick(s);const P=SCENE[L.id].pose(s);A.hn.toY=P.hn.y==null?G+58:P.hn.y;for(const n in A){if(n==='hn')continue;const a=A[n],p=P[n],g=goal(p);a.hold=p.on?'on':p.neck?'neck':p.tail?'tail':null;a.bob=p.bob;a.el.style.filter=p.foam?'drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)':'';if(p.a!==a.art){setArt(a,p.a);if(!first)a.land=clock}
    const same=['x','y','k','kx','r','f','o'].every(k=>a.to&&a.to[k]===g[k])&&a.was===a.hold;if(same){if(!first&&S.moved&&a.land===clock)S.moved.add(n);continue}a.was=a.hold;if(!first&&S.moved){S.moved.add(n)}
    if(first){a.cur={...g};a.from={...g};a.to=g;a.t0=-1e6;a.dur=1;a.arc=0;continue}
    if(!a.cur.o&&g.o){if(HANDED.has(p.a)){a.cur.x=A.hn.cur.x+50*A.hn.dir;a.cur.y=A.hn.cur.y-90}a.cur.k=g.k*.3}
@@ -59,7 +59,7 @@ function place(a){const c=a.cur;let{x,y,r}=c,sy=1;const q=clock-Math.max(a.t0+a.
 function frame(ts){requestAnimationFrame(frame);const dt=Math.min(50,ts-last)*rate*(window.testSpeed||1);last=ts;if(!L||!A.hn)return;clock+=dt;
   const h=A.hn;if(h.toY!=null)h.cur.y+=(h.toY-h.cur.y)*Math.min(1,dt/90);if(h.walk){const w=h.walk,u=clamp((clock-w.t0)/w.dur,0,1);h.cur.x=w.a+(w.b-w.a)*u;h.cur.r=calm?0:Math.sin(clock/62)*3.500;h.hop=calm?0:Math.abs(Math.sin(clock/62))*10;if(clock>(h.foot||0)){h.foot=clock+195;snd('step')}if(u>=1){h.walk=null;h.cur.r=0;h.hop=0}}
   const c=h.cur,q=clock-(h.land||-1e6),sy=q<500&&!calm?1-.10*Math.exp(-q/110)*Math.cos(q/42):1;h.el.setAttribute('transform',`translate(${c.x.toFixed(1)} ${(c.y-(h.hop||0)).toFixed(1)}) rotate(${(c.r||0).toFixed(2)}) scale(${(HK*h.dir*(2-sy)).toFixed(3)} ${(HK*sy).toFixed(3)})`);
-  for(const n in A){const a=A[n];if(n==='hn')continue;let to=a.to;if(a.hold){const o=a.hold==='feet'?[0,0]:AT[h.pose][a.hold];to={...a.to,x:c.x+o[0]*HK*h.dir,y:c.y-(h.hop||0)+o[1]*HK,r:a.hold==='on'&&h.pose==='stoop'?60*h.dir:0,f:a.hold==='feet'?h.dir:a.to.f}}
+  for(const n in A){const a=A[n];if(n==='hn')continue;let to=a.to;if(a.hold){const o=AT[h.pose][a.hold];to={...a.to,x:c.x+o[0]*HK*h.dir,y:c.y-(h.hop||0)+o[1]*HK,r:a.hold==='on'&&h.pose==='stoop'?60*h.dir:0,f:a.to.f}}
     const u=clamp((clock-a.t0)/a.dur,0,1),e=a.arc?u:ease(u);if(u>0)for(const k of['x','y','k','kx','r','f','o'])a.cur[k]=k==='f'?to.f:k==='o'?a.from.o+(to.o-a.from.o)*Math.min(1,u*4):a.from[k]+(to[k]-a.from[k])*e;if(u<1&&u>0)a.cur.y-=a.arc*4*u*(1-u);else if(u>=1&&!a.landed){a.landed=true;if(a.arc>40&&to.o)snd('thud')}place(a)}
   camera(dt);if(cam.on&&S.busy&&S.go)look(S.shot?spanOf([...S.shot,'hn']):[h.cur.x-120,h.cur.x+120]);const sc=SCENE[L.id];let o=sc.fx?sc.fx(clock,S.s):'';if(sc.wet){const used=L.id==='finger'?risen('water'):S.given.length,won=S.over&&L.win(S.s),w=rise('wet',won?600:G+50-sc.wet-used*(sc.step||19)-(S.over&&!(L.id==='finger'&&S.given.includes('water'))?(sc.step||26):0));o+=flood(clock,-700,L.id==='finger'?620:sc.sea&&w>G+8?sc.sea[0]:1700,w,622,.42)}$('#fx').innerHTML=o;
   const due=sleeps.filter(z=>z[0]<=clock);if(due.length){sleeps=sleeps.filter(z=>z[0]>clock);due.forEach(z=>z[2]===runId&&z[1]())}}
@@ -114,7 +114,7 @@ async function change(to,where,paint,build){const from=view.at,was={place:view.p
  sleeps=[];rate=1;L=S=null;mapFrame=null;const slow=setTimeout(()=>me===runId&&$('#wait').classList.add('on'),600);await Promise.all([shown.isConnected&&leave(shown,dir),paint()]);clearTimeout(slow);if(me!==runId)return false;
  $('#wait').classList.remove('on');quietNow(true);settle($('#st'));shown.leaving=null;shown.inert=false;if(shown.id==='title')shown.remove();else settle(shown);const el=shown=$(PANEL[to]);
  $('#intro').style.display=to==='intro'?'grid':'none';$('#intro').style.visibility='';$('#level').style.display=to==='level'?'grid':'none';$('#map').style.display=el.id==='map'?'':'none';if(el.id!=='map')$('#map').innerHTML='';
- if(to!=='level')for(const k in baked)if(k.startsWith('bg-')&&baked[k].now&&Object.keys(baked).filter(z=>z.startsWith('bg-')).length>3)delete baked[k];
+ for(const[kind,most]of[['bg-',3],['room-',2]])for(const k of Object.keys(baked).filter(z=>z.startsWith(kind)&&baked[z].now&&z!==kind+(view.level||view.place)).slice(0,-most)){URL.revokeObjectURL(baked[k].now.url);delete baked[k]}
  const then=build(),door=dir<0&&(was.level&&$('#spot-'+was.level)||$('#at-'+(was.place||was.level&&placeOf(was.level).id))),o=door?door.getBoundingClientRect():null;el.style.transformOrigin=o?`${o.x+o.width/2}px ${o.y+o.height/2}px`:`${point[0]}px ${point[1]}px`;
  const a=play(el,[{opacity:0,transform:`scale(${1-dir*.06})`},{opacity:1,transform:'none'}],420,ARRIVE);a.finished.then(()=>{a.cancel();if(me===runId&&then)then()},()=>{});return true}
 
@@ -127,7 +127,7 @@ function setup(lv,seen){const id=lv.id,sc=SCENE[id];$('#name').textContent=lv.ti
   S={phase:machine('level',PHASES,'loading'),get busy(){return this.phase.is('loading','acting')},get asking(){return this.phase.is('asking')},get over(){return this.phase.is('won','lost')},s:lv.start,given:[],sealed:[...(lv.old||[])],no:[],did:[],asked:false,seen};A={};
   const TOP=['hat','keys','copy'],names=[...sc.cast.filter(n=>!TOP.includes(n)),...sc.cast.filter(n=>TOP.includes(n))];
   const top=sc.top==null?40:sc.top;$('#st').setAttribute('viewBox',`0 ${top} 1000 ${552-top}`);$('#st').innerHTML=img(baked['bg-'+id].now)+seams+(sc.post?`<path d="M662 ${G+30}V${G-70}M640 ${G+30}H684" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`:'')+`<g id="act">${names.map(n=>`<g id="a-${n}"></g>`).join('')}</g><g id="fx" style="pointer-events:none"></g>`+(sc.labels||[]).map(([t,x])=>`<text x="${x}" y="${G+94}" font-size="26" text-anchor="middle" fill="${INK}" stroke="${GLAZE}" stroke-width="7" paint-order="stroke">${t}</text>`).join('');
-  names.forEach((n,i)=>{const el=$('#a-'+n);A[n]={el,pic:el,i,art:null,land:-1e6}});const hp=sc.pose(lv.start).hn;Object.assign(A.hn,{cur:{x:hp.x,y:hp.y==null?G+58:hp.y,r:0},dir:hp.x>sc.talk[1]?-1:1,pose:'look'});L=lv;setArt(A.hn,'hn_look');A.hn.pose='look';apply(lv.start,1,true);cam.box=null;camFit();look(spanOf(names));cam.x=cam.gx;cam.w=cam.gw;if(cam.on)camSet();
+  names.forEach((n,i)=>{const el=$('#a-'+n);A[n]={el,pic:el,i,art:null,land:-1e6}});const hp=sc.pose(lv.start).hn;Object.assign(A.hn,{cur:{x:hp.x,y:hp.y==null?G+58:hp.y,r:0},dir:hp.x>sc.talk[1]?-1:1,pose:'look'});L=lv;setArt(A.hn,'hn_look');A.hn.pose='look';apply(lv.start,1,true);cam.box=null;camFit();look(sc.open||spanOf(names));cam.x=cam.gx;cam.w=cam.gw;if(cam.on)camSet();
   deck();S.phase.go('idle');const i=LEVELS.indexOf(lv);cap(lv.old?'The order with the blue seal still counts. You cannot take it back.':i===0?'The Heron does exactly what you say, and nothing more.':i===1?'You always have three orders, and every one of them still counts.':i===2?'You can ask the Heron, once, what it would do.':'Tick every goal at the top to finish.');tray();fitCards();fitBar()}
 // every sentence is there from the start, and stays in its own place
 function deck(){const old=L.old||[],keys=[...old,...sayable(L)],n=keys.length,t=$('#tray');
